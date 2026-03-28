@@ -2488,6 +2488,448 @@ const GRAPH_DATA = {
           "url": "https://www.kegg.jp/entry/hsa00140"
         }
       ]
+    },
+    {
+      "id": "As",
+      "label": "Arsenic (inorganic)",
+      "type": "Carcinogen",
+      "detail": "Methylation-dependent metabolism; oxidative DNA damage; DNA repair inhibition via PARP1",
+      "group": "Heavy_Metal",
+      "iarc": "Group 1",
+      "source_db": "IARC Monographs Vol 100C",
+      "exposure": "Contaminated groundwater, rice, occupational (smelting, wood preservation)",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "IARC Monographs Vol 100C"
+        }
+      ]
+    },
+    {
+      "id": "Cd",
+      "label": "Cadmium",
+      "type": "Carcinogen",
+      "detail": "Oxidative stress; displaces zinc in DNA repair proteins; epigenetic disruption of gene expression",
+      "group": "Heavy_Metal",
+      "iarc": "Group 1",
+      "source_db": "IARC Monographs Vol 100C",
+      "exposure": "Tobacco smoke, Ni-Cd batteries, contaminated food (rice, shellfish)",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "IARC Monographs Vol 100C"
+        }
+      ]
+    },
+    {
+      "id": "CrVI",
+      "label": "Chromium (VI)",
+      "type": "Carcinogen",
+      "detail": "Intracellular reduction to Cr(III) via ascorbate (80-90%) and GSH; forms binary and ternary Cr-DNA adducts",
+      "group": "Heavy_Metal",
+      "iarc": "Group 1",
+      "source_db": "IARC Monographs Vol 100C",
+      "exposure": "Stainless steel welding, chrome plating, leather tanning, pigments",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "IARC Monographs Vol 100C"
+        }
+      ]
+    },
+    {
+      "id": "Ni",
+      "label": "Nickel compounds",
+      "type": "Carcinogen",
+      "detail": "Oxidative stress; epigenetic silencing via histone modification; DNA repair inhibition (NER, BER); MGMT promoter methylation",
+      "group": "Heavy_Metal",
+      "iarc": "Group 1",
+      "source_db": "IARC Monographs Vol 100C",
+      "exposure": "Stainless steel, nickel refining, electroplating, occupational",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "IARC Monographs Vol 100C"
+        }
+      ]
+    },
+    {
+      "id": "Be",
+      "label": "Beryllium",
+      "type": "Carcinogen",
+      "detail": "Immune-mediated carcinogenesis; HLA-DPB1 Glu69-restricted T cell activation; granulomatous lung disease",
+      "group": "Heavy_Metal",
+      "iarc": "Group 1",
+      "source_db": "IARC Monographs Vol 100C",
+      "exposure": "Aerospace, electronics, nuclear, dental alloys",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "IARC Monographs Vol 100C"
+        }
+      ]
+    },
+    {
+      "id": "AS3MT",
+      "label": "AS3MT",
+      "type": "Enzyme",
+      "detail": "Arsenic (+3 oxidation state) methyltransferase; primary enzyme for iAs(III) \u2192 MMA \u2192 DMA methylation; key determinant of arsenic metabolism efficiency",
+      "phase": "II",
+      "role": "Methylation",
+      "source_db": "PharmVar; PMID:34730462",
+      "tissue": "Liver",
+      "variant": "rs3740393, rs7085104, rs11191454 \u2014 haplotypes alter MMA/DMA ratio and cancer risk",
+      "activity_score": 1.0,
+      "tier": 2,
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "PharmVar; PMID:34730462",
+          "tissue": "Liver"
+        }
+      ]
+    },
+    {
+      "id": "GSTO1",
+      "label": "GSTO1",
+      "type": "Enzyme",
+      "detail": "Glutathione S-transferase Omega 1; catalyzes rate-limiting reduction of MMA(V) \u2192 MMA(III) in arsenic methylation pathway",
+      "phase": "II",
+      "role": "Reduction",
+      "source_db": "PMID:21801416",
+      "tissue": "Liver, Kidney",
+      "variant": "Ala140Asp (rs4925) \u2014 homozygous variant + high As: OR 4.79 for urothelial carcinoma",
+      "activity_score": 1.0,
+      "tier": 3,
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "PMID:21801416",
+          "tissue": "Liver, Kidney"
+        }
+      ]
+    },
+    {
+      "id": "GSTO2",
+      "label": "GSTO2",
+      "type": "Enzyme",
+      "detail": "Glutathione S-transferase Omega 2; assists arsenic reduction; Asn142Asp variant associated with altered methylation capacity",
+      "phase": "II",
+      "role": "Reduction",
+      "source_db": "PMID:21801416",
+      "tissue": "Liver",
+      "variant": "Asn142Asp (rs156697) \u2014 associated with increased urinary iAs%",
+      "activity_score": 1.0,
+      "tier": 3,
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "PMID:21801416",
+          "tissue": "Liver"
+        }
+      ]
+    },
+    {
+      "id": "MT1A",
+      "label": "MT1A",
+      "type": "Enzyme",
+      "detail": "Metallothionein 1A; binds and sequesters cadmium and other heavy metals; polymorphisms affect metal-binding capacity and cancer susceptibility",
+      "phase": "II",
+      "role": "Sequestration",
+      "source_db": "PMID:33271543",
+      "tissue": "Liver, Kidney, Ubiquitous",
+      "variant": "rs11076161 AA genotype: OR 4.7 for OSCC; associated with higher Cd blood concentration and renal dysfunction",
+      "activity_score": 1.0,
+      "tier": 3,
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "PMID:33271543",
+          "tissue": "Liver, Kidney, Ubiquitous"
+        }
+      ]
+    },
+    {
+      "id": "MT2A",
+      "label": "MT2A",
+      "type": "Enzyme",
+      "detail": "Metallothionein 2A; primary cadmium-binding metallothionein; zinc displacement by cadmium triggers oxidative stress and p53 disruption",
+      "phase": "II",
+      "role": "Sequestration",
+      "source_db": "PMID:33271543; PMC8197913",
+      "tissue": "Liver, Kidney, Ubiquitous",
+      "variant": "rs1610216, rs10636 \u2014 haplotype G/A/C/T: OR 6.2 for OSCC",
+      "activity_score": 1.0,
+      "tier": 3,
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "PMID:33271543; PMC8197913",
+          "tissue": "Liver, Kidney, Ubiquitous"
+        }
+      ]
+    },
+    {
+      "id": "HLA_DPB1",
+      "label": "HLA-DPB1",
+      "type": "Enzyme",
+      "detail": "HLA-DP Beta 1 chain; presents beryllium to CD4+ T cells; \u03b2Glu69 is primary genetic susceptibility determinant for chronic beryllium disease (CBD)",
+      "phase": "Immune",
+      "role": "Antigen_Presentation",
+      "source_db": "Science 1993; PMID:8105536; PMC4685955",
+      "tissue": "Antigen-presenting cells",
+      "variant": "\u03b2Glu69 (multiple alleles, *0201 primary) \u2014 present in 97% of CBD cases vs 30% controls; OR >30",
+      "tier": 1,
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "Science 1993; PMID:8105536; PMC4685955",
+          "tissue": "Antigen-presenting cells"
+        }
+      ]
+    },
+    {
+      "id": "PARP1",
+      "label": "PARP1",
+      "type": "Enzyme",
+      "detail": "Poly(ADP-ribose) polymerase 1; zinc finger protein critical for BER of 8-OHdG; INHIBITED by arsenic at concentrations as low as 1 \u03bcM via zinc displacement",
+      "phase": "DNA_Repair",
+      "role": "Repair",
+      "source_db": "PMC3606021",
+      "tissue": "Ubiquitous",
+      "variant": "Functional inhibition by arsenic rather than genetic polymorphism",
+      "activity_score": 1.0,
+      "tier": 3,
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "PMC3606021",
+          "tissue": "Ubiquitous"
+        }
+      ]
+    },
+    {
+      "id": "SLC11A1",
+      "label": "SLC11A1",
+      "type": "Enzyme",
+      "detail": "Solute carrier family 11A1 (NRAMP1); divalent metal ion transporter; polymorphisms affect cellular uptake of Cd, Ni, and other divalent metals",
+      "phase": "III",
+      "role": "Transport",
+      "source_db": "PMC2898853; PMC4512629",
+      "tissue": "Macrophages, Intestine",
+      "variant": "Multiple SNPs associated with metal accumulation levels in GWAS (PMC2898853)",
+      "activity_score": 1.0,
+      "tier": 3,
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "PMC2898853; PMC4512629",
+          "tissue": "Macrophages, Intestine"
+        }
+      ]
+    },
+    {
+      "id": "MMA_III",
+      "label": "MMA(III)",
+      "type": "Metabolite",
+      "detail": "Monomethylarsonous acid; most toxic arsenic metabolite; more genotoxic than parent inorganic arsenic; generates ROS",
+      "reactivity": "Very High",
+      "source_db": "PMID:34730462",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "PMID:34730462"
+        }
+      ]
+    },
+    {
+      "id": "MMA_V",
+      "label": "MMA(V)",
+      "type": "Metabolite",
+      "detail": "Monomethylarsonic acid; oxidized pentavalent form; GSTO1 reduces back to MMA(III) in rate-limiting step",
+      "reactivity": "Low",
+      "source_db": "PMID:21801416",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "PMID:21801416"
+        }
+      ]
+    },
+    {
+      "id": "DMA_V",
+      "label": "DMA(V)",
+      "type": "Metabolite",
+      "detail": "Dimethylarsinic acid; final methylation product; less toxic than MMA; primary urinary excretion form; higher %DMA = more efficient metabolism = lower cancer risk",
+      "reactivity": "Low",
+      "source_db": "PMID:34730462",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "PMID:34730462"
+        }
+      ]
+    },
+    {
+      "id": "Cr_III",
+      "label": "Cr(III)",
+      "type": "Metabolite",
+      "detail": "Chromium(III); ultimate intracellular species from Cr(VI) reduction; binds N7-guanine in DNA major groove",
+      "reactivity": "Moderate",
+      "source_db": "Metallomics 2023 mfad045",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "Metallomics 2023 mfad045"
+        }
+      ]
+    },
+    {
+      "id": "Cr_V",
+      "label": "Cr(V)",
+      "type": "Metabolite",
+      "detail": "Chromium(V); transient intermediate during GSH-mediated Cr(VI) reduction; potent ROS generator via Fenton-like chemistry",
+      "reactivity": "High",
+      "source_db": "Metallomics 2023 mfad045",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "Metallomics 2023 mfad045"
+        }
+      ]
+    },
+    {
+      "id": "Asc_Cr_III",
+      "label": "Ascorbate-Cr(III)",
+      "type": "Metabolite",
+      "detail": "Ascorbate-Cr(III) complex; formed during ascorbate-mediated Cr(VI) reduction (80-90% of intracellular reduction); precursor to most mutagenic Cr-DNA adduct",
+      "reactivity": "Very High",
+      "source_db": "Biochemistry 2003; Metallomics 2023",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "Biochemistry 2003; Metallomics 2023"
+        }
+      ]
+    },
+    {
+      "id": "Cd_MT",
+      "label": "Cd-Metallothionein",
+      "type": "Metabolite",
+      "detail": "Cadmium sequestered by metallothionein; Cd displaces Zn from MT, disrupting Zn-dependent proteins (DNA repair enzymes, p53)",
+      "reactivity": "Low",
+      "source_db": "PMC8141308",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "PMC8141308"
+        }
+      ]
+    },
+    {
+      "id": "ROS_metal",
+      "label": "ROS (metal-induced)",
+      "type": "Metabolite",
+      "detail": "Reactive oxygen species from metal-catalyzed Fenton reactions; superoxide, hydroxyl radical, H2O2; generated by As, Cr(V), Ni, Cd",
+      "reactivity": "Very High",
+      "source_db": "PMC6802009; PMC3606021",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "PMC6802009; PMC3606021"
+        }
+      ]
+    },
+    {
+      "id": "8_OHdG",
+      "label": "8-OHdG",
+      "type": "DNA_Adduct",
+      "detail": "8-Hydroxy-2'-deoxyguanosine; major oxidative DNA damage marker; causes G:C \u2192 T:A transversions; primary lesion from arsenic and nickel exposure; repaired by OGG1/BER",
+      "source_db": "PMID:10417614; PMC3606021",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "PMID:10417614; PMC3606021"
+        }
+      ]
+    },
+    {
+      "id": "Cr_DNA_binary",
+      "label": "Binary Cr(III)-DNA",
+      "type": "DNA_Adduct",
+      "detail": "Cr(III) bound to N7-guanine in major groove; accounts for 75-95% of Cr-DNA bound species in cells with restored ascorbate; weakly mutagenic",
+      "source_db": "Metallomics 2023 mfad045",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "Metallomics 2023 mfad045"
+        }
+      ]
+    },
+    {
+      "id": "Cr_DNA_ternary",
+      "label": "Asc-Cr(III)-DNA",
+      "type": "DNA_Adduct",
+      "detail": "Ternary ascorbate-Cr(III)-DNA crosslink; 31x more mutagenic than binary adduct; ~6% of total Cr-DNA; G/C\u2192T/A transversions (51%), G/C\u2192A/T transitions (30%); processed by error-prone bypass polymerases",
+      "source_db": "Biochemistry 2003; Metallomics 2023",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "Biochemistry 2003; Metallomics 2023"
+        }
+      ]
+    },
+    {
+      "id": "Ni_DPC",
+      "label": "Ni-DNA-Protein XL",
+      "type": "DNA_Adduct",
+      "detail": "Nickel-mediated DNA-protein crosslinks; histone-DNA crosslinks from Ni binding to histone proteins; disrupts chromatin structure and gene expression",
+      "source_db": "PMC6802009",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "PMC6802009"
+        }
+      ]
+    },
+    {
+      "id": "metal_carcinogenesis",
+      "label": "Heavy Metal Carcinogenesis",
+      "type": "Pathway",
+      "detail": "Composite pathway integrating oxidative stress, metal homeostasis, DNA repair inhibition, and epigenetic modification mechanisms common to carcinogenic metals",
+      "source_db": "IARC; PMC2866119",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "source_db": "IARC; PMC2866119"
+        }
+      ]
     }
   ],
   "edges": [
@@ -2763,6 +3205,20 @@ const GRAPH_DATA = {
           "evidence": "Curated KEGG reference pathway tracked by MetalloGraph.",
           "citation": "KEGG pathway record for Xenobiotic metabolism by cytochrome P450",
           "url": "https://www.kegg.jp/entry/hsa00980"
+        }
+      ]
+    },
+    {
+      "source": "CYP1A1",
+      "target": "Cd",
+      "type": "ACTIVATES",
+      "carcinogen": "Cd",
+      "evidence": "Singh et al. Urol Oncol 2023",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "Singh et al. Urol Oncol 2023"
         }
       ]
     },
@@ -3284,6 +3740,34 @@ const GRAPH_DATA = {
       "provenance": []
     },
     {
+      "source": "GSTM1",
+      "target": "As",
+      "type": "DETOXIFIES",
+      "carcinogen": "As",
+      "evidence": "PMID:21801416",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMID:21801416"
+        }
+      ]
+    },
+    {
+      "source": "GSTM1",
+      "target": "Cd",
+      "type": "DETOXIFIES",
+      "carcinogen": "Cd",
+      "evidence": "PMC3199751",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC3199751"
+        }
+      ]
+    },
+    {
       "source": "GSTT1",
       "target": "AFB1_GSH",
       "type": "DETOXIFIES",
@@ -3327,6 +3811,20 @@ const GRAPH_DATA = {
       "provenance": []
     },
     {
+      "source": "GSTT1",
+      "target": "As",
+      "type": "DETOXIFIES",
+      "carcinogen": "As",
+      "evidence": "PMID:21801416",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMID:21801416"
+        }
+      ]
+    },
+    {
       "source": "GSTP1",
       "target": "BPDE_GSH",
       "type": "DETOXIFIES",
@@ -3344,6 +3842,20 @@ const GRAPH_DATA = {
           "record_id": "GSTP1->BPDE_GSH",
           "evidence": "Glutathione conjugation",
           "citation": "Glutathione conjugation"
+        }
+      ]
+    },
+    {
+      "source": "GSTP1",
+      "target": "CrVI",
+      "type": "DETOXIFIES",
+      "carcinogen": "CrVI",
+      "evidence": "PMC390765",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC390765"
         }
       ]
     },
@@ -3476,6 +3988,20 @@ const GRAPH_DATA = {
       "provenance": []
     },
     {
+      "source": "NQO1",
+      "target": "CrVI",
+      "type": "DETOXIFIES",
+      "carcinogen": "CrVI",
+      "evidence": "PMC390765",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC390765"
+        }
+      ]
+    },
+    {
       "source": "COMT",
       "target": "E2_methyl",
       "type": "DETOXIFIES",
@@ -3602,6 +4128,20 @@ const GRAPH_DATA = {
       "provenance": []
     },
     {
+      "source": "ABCC2",
+      "target": "DMA_V",
+      "type": "TRANSPORTS",
+      "carcinogen": "As",
+      "evidence": "ScienceDirect 2016",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "ScienceDirect 2016"
+        }
+      ]
+    },
+    {
       "source": "ABCG2",
       "target": "PhIP_gluc",
       "type": "TRANSPORTS",
@@ -3662,6 +4202,20 @@ const GRAPH_DATA = {
       "provenance": []
     },
     {
+      "source": "XRCC1",
+      "target": "8_OHdG",
+      "type": "REPAIRS",
+      "carcinogen": "Ni",
+      "evidence": "PMC6802009",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC6802009"
+        }
+      ]
+    },
+    {
       "source": "XPC",
       "target": "BPDE_dG",
       "type": "REPAIRS",
@@ -3684,6 +4238,34 @@ const GRAPH_DATA = {
       "provenance": []
     },
     {
+      "source": "XPC",
+      "target": "Cr_DNA_ternary",
+      "type": "REPAIRS",
+      "carcinogen": "CrVI",
+      "evidence": "Metallomics 2023",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "Metallomics 2023"
+        }
+      ]
+    },
+    {
+      "source": "XPC",
+      "target": "Ni_DPC",
+      "type": "REPAIRS",
+      "carcinogen": "Ni",
+      "evidence": "PMC6802009",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC6802009"
+        }
+      ]
+    },
+    {
       "source": "ERCC2",
       "target": "BPDE_dG",
       "type": "REPAIRS",
@@ -3693,6 +4275,34 @@ const GRAPH_DATA = {
       "canonical_predicate": "REPAIRS",
       "canonical_namespace": "schema",
       "provenance": []
+    },
+    {
+      "source": "ERCC2",
+      "target": "Cr_DNA_binary",
+      "type": "REPAIRS",
+      "carcinogen": "CrVI",
+      "evidence": "Metallomics 2023",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "Metallomics 2023"
+        }
+      ]
+    },
+    {
+      "source": "ERCC2",
+      "target": "Ni_DPC",
+      "type": "REPAIRS",
+      "carcinogen": "Ni",
+      "evidence": "PMC6802009; ACS Chem Res Toxicol 2007",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC6802009; ACS Chem Res Toxicol 2007"
+        }
+      ]
     },
     {
       "source": "OGG1",
@@ -3706,6 +4316,20 @@ const GRAPH_DATA = {
       "provenance": []
     },
     {
+      "source": "OGG1",
+      "target": "8_OHdG",
+      "type": "REPAIRS",
+      "carcinogen": "Ni",
+      "evidence": "PMC6802009",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC6802009"
+        }
+      ]
+    },
+    {
       "source": "MGMT",
       "target": "O6_methyl_dG",
       "type": "REPAIRS",
@@ -3715,6 +4339,20 @@ const GRAPH_DATA = {
       "canonical_predicate": "REPAIRS",
       "canonical_namespace": "schema",
       "provenance": []
+    },
+    {
+      "source": "MGMT",
+      "target": "Ni",
+      "type": "REPAIRS",
+      "carcinogen": "Ni",
+      "evidence": "PMC6802009",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC6802009"
+        }
+      ]
     },
     {
       "source": "BPDE",
@@ -3875,6 +4513,373 @@ const GRAPH_DATA = {
       "origin": "imported",
       "match_status": "unmatched",
       "provenance": []
+    },
+    {
+      "source": "As",
+      "target": "MMA_V",
+      "type": "ACTIVATES",
+      "carcinogen": "As",
+      "evidence": "PMID:34730462",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMID:34730462"
+        }
+      ]
+    },
+    {
+      "source": "As",
+      "target": "metal_carcinogenesis",
+      "type": "PATHWAY",
+      "carcinogen": "As",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": []
+    },
+    {
+      "source": "Cd",
+      "target": "Cd_MT",
+      "type": "ACTIVATES",
+      "carcinogen": "Cd",
+      "evidence": "PMC8141308",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC8141308"
+        }
+      ]
+    },
+    {
+      "source": "Cd",
+      "target": "ROS_metal",
+      "type": "ACTIVATES",
+      "carcinogen": "Cd",
+      "evidence": "PMC6802009",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC6802009"
+        }
+      ]
+    },
+    {
+      "source": "Cd",
+      "target": "metal_carcinogenesis",
+      "type": "PATHWAY",
+      "carcinogen": "Cd",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": []
+    },
+    {
+      "source": "CrVI",
+      "target": "Cr_III",
+      "type": "ACTIVATES",
+      "carcinogen": "CrVI",
+      "evidence": "Metallomics 2023 mfad045",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "Metallomics 2023 mfad045"
+        }
+      ]
+    },
+    {
+      "source": "CrVI",
+      "target": "Cr_V",
+      "type": "ACTIVATES",
+      "carcinogen": "CrVI",
+      "evidence": "Metallomics 2023 mfad045",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "Metallomics 2023 mfad045"
+        }
+      ]
+    },
+    {
+      "source": "CrVI",
+      "target": "Asc_Cr_III",
+      "type": "ACTIVATES",
+      "carcinogen": "CrVI",
+      "evidence": "Biochemistry 2003",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "Biochemistry 2003"
+        }
+      ]
+    },
+    {
+      "source": "CrVI",
+      "target": "metal_carcinogenesis",
+      "type": "PATHWAY",
+      "carcinogen": "CrVI",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": []
+    },
+    {
+      "source": "Ni",
+      "target": "ROS_metal",
+      "type": "ACTIVATES",
+      "carcinogen": "Ni",
+      "evidence": "PMC6802009",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC6802009"
+        }
+      ]
+    },
+    {
+      "source": "Ni",
+      "target": "Ni_DPC",
+      "type": "FORMS_ADDUCT",
+      "carcinogen": "Ni",
+      "evidence": "PMC6802009",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC6802009"
+        }
+      ]
+    },
+    {
+      "source": "Ni",
+      "target": "metal_carcinogenesis",
+      "type": "PATHWAY",
+      "carcinogen": "Ni",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": []
+    },
+    {
+      "source": "Be",
+      "target": "HLA_DPB1",
+      "type": "ACTIVATES",
+      "carcinogen": "Be",
+      "evidence": "Science 1993; PMC4685955",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "Science 1993; PMC4685955"
+        }
+      ]
+    },
+    {
+      "source": "Be",
+      "target": "metal_carcinogenesis",
+      "type": "PATHWAY",
+      "carcinogen": "Be",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": []
+    },
+    {
+      "source": "AS3MT",
+      "target": "MMA_V",
+      "type": "ACTIVATES",
+      "carcinogen": "As",
+      "evidence": "PMID:34730462",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMID:34730462"
+        }
+      ]
+    },
+    {
+      "source": "AS3MT",
+      "target": "DMA_V",
+      "type": "ACTIVATES",
+      "carcinogen": "As",
+      "evidence": "PMID:34730462",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMID:34730462"
+        }
+      ]
+    },
+    {
+      "source": "GSTO1",
+      "target": "MMA_III",
+      "type": "ACTIVATES",
+      "carcinogen": "As",
+      "evidence": "PMID:21801416",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMID:21801416"
+        }
+      ]
+    },
+    {
+      "source": "GSTO2",
+      "target": "MMA_III",
+      "type": "ACTIVATES",
+      "carcinogen": "As",
+      "evidence": "PMID:21801416",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMID:21801416"
+        }
+      ]
+    },
+    {
+      "source": "MT1A",
+      "target": "Cd",
+      "type": "DETOXIFIES",
+      "carcinogen": "Cd",
+      "evidence": "PMC8141308",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC8141308"
+        }
+      ]
+    },
+    {
+      "source": "MT2A",
+      "target": "Cd",
+      "type": "DETOXIFIES",
+      "carcinogen": "Cd",
+      "evidence": "PMC8141308; PMC8197913",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC8141308; PMC8197913"
+        }
+      ]
+    },
+    {
+      "source": "HLA_DPB1",
+      "target": "metal_carcinogenesis",
+      "type": "PATHWAY",
+      "carcinogen": "Be",
+      "evidence": "PMC4685955",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC4685955"
+        }
+      ]
+    },
+    {
+      "source": "PARP1",
+      "target": "8_OHdG",
+      "type": "REPAIRS",
+      "carcinogen": "As",
+      "evidence": "PMC3606021",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC3606021"
+        }
+      ]
+    },
+    {
+      "source": "SLC11A1",
+      "target": "Cd",
+      "type": "TRANSPORTS",
+      "carcinogen": "Cd",
+      "evidence": "PMC2898853",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC2898853"
+        }
+      ]
+    },
+    {
+      "source": "MMA_III",
+      "target": "ROS_metal",
+      "type": "ACTIVATES",
+      "carcinogen": "As",
+      "evidence": "PMC3606021",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMC3606021"
+        }
+      ]
+    },
+    {
+      "source": "Cr_III",
+      "target": "Cr_DNA_binary",
+      "type": "FORMS_ADDUCT",
+      "carcinogen": "CrVI",
+      "evidence": "Metallomics 2023; PMC10356904",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "Metallomics 2023; PMC10356904"
+        }
+      ]
+    },
+    {
+      "source": "Cr_V",
+      "target": "ROS_metal",
+      "type": "ACTIVATES",
+      "carcinogen": "CrVI",
+      "evidence": "Metallomics 2023",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "Metallomics 2023"
+        }
+      ]
+    },
+    {
+      "source": "Asc_Cr_III",
+      "target": "Cr_DNA_ternary",
+      "type": "FORMS_ADDUCT",
+      "carcinogen": "CrVI",
+      "evidence": "Biochemistry 2003",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "Biochemistry 2003"
+        }
+      ]
+    },
+    {
+      "source": "ROS_metal",
+      "target": "8_OHdG",
+      "type": "FORMS_ADDUCT",
+      "carcinogen": "As",
+      "evidence": "PMID:10417614",
+      "origin": "imported",
+      "match_status": "unknown",
+      "provenance": [
+        {
+          "evidence": "PMID:10417614"
+        }
+      ]
     }
   ]
 };
