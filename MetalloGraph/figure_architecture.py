@@ -290,39 +290,39 @@ def _summary_lines(
 
 
 def paper_architecture_overrides() -> dict[str, Any]:
-    """Return override values matching the legacy architecture figure."""
+    """Return override values aligned with the bundled MetalloGraph reference (122/144)."""
     return {
         "title": "CarcinoGenomic Knowledge Graph -- Platform Architecture",
         "subtitle": "Five-layer data model integrating carcinogen metabolism with pharmacogenomic variation",
         "layer_count_overrides": {
-            "Carcinogens": 15,
-            "Enzymes": 36,
-            "Metabolites": 28,
-            "DNA Adducts": 11,
-            "KEGG Pathways": 6,
+            "Carcinogens": 20,
+            "Enzymes": 44,
+            "Metabolites": 36,
+            "DNA Adducts": 15,
+            "KEGG Pathways": 7,
         },
         "enzyme_category_count_overrides": {
-            "Phase I -- Activation": 15,
-            "Phase II -- Conjugation": 13,
-            "Phase III -- Transport": 3,
+            "Phase I -- Activation": 16,
+            "Phase II -- Conjugation": 19,
+            "Phase III -- Transport": 4,
             "DNA Repair": 5,
         },
         "edge_count_overrides": {
-            EdgeType.ACTIVATES.value: 24,
-            EdgeType.DETOXIFIES.value: 19,
-            EdgeType.TRANSPORTS.value: 8,
+            EdgeType.ACTIVATES.value: 45,
+            EdgeType.DETOXIFIES.value: 30,
+            EdgeType.TRANSPORTS.value: 9,
             EdgeType.FORMS_ADDUCT.value: 18,
-            EdgeType.REPAIRS.value: 15,
-            EdgeType.PATHWAY.value: 18,
+            EdgeType.REPAIRS.value: 17,
+            EdgeType.PATHWAY.value: 25,
         },
         "summary_overrides": {
-            "node_count": 96,
-            "edge_count": 102,
+            "node_count": 122,
+            "edge_count": 144,
             "node_type_count": 5,
             "edge_type_count": 6,
-            "carcinogen_class_count": 9,
+            "carcinogen_class_count": 10,
             "core_layer_count": 5,
-            "edge_total": 102,
+            "edge_total": 144,
             "summary_note": "Interactive D3.js force-directed layout",
         },
     }

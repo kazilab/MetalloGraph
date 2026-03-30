@@ -28,8 +28,9 @@ text outside the JSON block.
 
 ### Node types (use exactly these strings for "type"):
 - Carcinogen  — chemical agents; include "group" (e.g. PAH, HCA, Aromatic_Amine,
-  Nitrosamine, Mycotoxin, Estrogen, Androgen, Solvent, Alkylating) and "iarc"
-  classification (Group 1 / 2A / 2B / 3).
+  Nitrosamine, Mycotoxin, Estrogen, Androgen, Solvent, Alkylating, Heavy_Metal)
+  and "iarc" classification (Group 1 / 2A / 2B / 3). For heavy metal carcinogens
+  include "exposure" (primary human exposure routes).
 - Enzyme      — include "phase" (I, II, III, when applicable) and "role"
   (Activation, Detoxification, Mixed, Transport, Repair). For DNA repair
   proteins, use "role": "Repair" and store the repair class in "group"
@@ -74,7 +75,8 @@ text outside the JSON block.
       "variant": "<star allele or variant name or null>",
       "phenotype": "<functional phenotype such as poor metabolizer or null>",
       "activity_score": "<numeric activity score or null>",
-      "tier": "<gene panel tier: 1, 2, or null>"
+      "tier": "<gene panel tier: 1, 2, or null>",
+      "exposure": "<primary exposure routes for carcinogens, or null>"
     }
   ],
   "edges": [
@@ -156,15 +158,17 @@ def extract_graph_with_usage(
 
 
 EXAMPLE_INPUT = """\
-Benzo[a]pyrene (BaP) is a Group 1 PAH carcinogen found in tobacco smoke.
-CYP1A1 and CYP1B1 epoxidize BaP to BaP-7,8-epoxide (high reactivity).
-EPHX1 hydrolyzes the epoxide to BaP-7,8-diol (intermediate reactivity).
-A second epoxidation by CYP1A1 produces the ultimate carcinogen BPDE
-(high reactivity), which forms BPDE-N2-dG DNA adducts repaired by
-nucleotide excision repair enzymes XPC and ERCC2/XPD.
-Detoxification is handled by GSTM1 and GSTP1, which conjugate BPDE
-with glutathione to form BPDE-GSH (low reactivity), effluxed by ABCB1
-and ABCC2. BaP also generates 8-oxo-dG via ROS, repaired by OGG1.
-BaP maps to KEGG pathways 05204 (Chemical Carcinogenesis — DNA adducts)
-and 00980 (Xenobiotic metabolism by CYP450).
+Inorganic arsenic (iAs) is an IARC Group 1 heavy metal carcinogen with
+primary exposure from contaminated groundwater and rice. Arsenic
+methyltransferase AS3MT methylates iAs(III) to MMA(V), then to DMA(V)
+(the less toxic urinary excretion form). GSTO1 catalyzes the rate-limiting
+reduction of MMA(V) to MMA(III), the most genotoxic arsenic metabolite.
+MMA(III) generates reactive oxygen species (ROS) that cause 8-OHdG
+oxidative DNA lesions, repaired by OGG1 via base excision repair. PARP1,
+a zinc-finger BER enzyme, is inhibited by arsenic at low concentrations.
+GSTT1 and GSTM1 detoxify arsenic via glutathione conjugation (GSTT1-null
+genotype with high arsenic exposure gives OR 4.08 for urothelial carcinoma).
+ABCC2 (MRP2) effluxes arsenic-glutathione conjugates. Key pharmacogenomic
+variants include AS3MT haplotypes (rs3740393) that alter MMA/DMA ratios
+and cancer risk, and GSTO1 Ala140Asp (rs4925).
 """

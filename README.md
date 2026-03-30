@@ -4,129 +4,124 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Build, curate, and export carcinogen metabolism knowledge graphs using LLM-powered extraction and manual entry.
+Build, curate, analyze, and export heavy metal carcinogen metabolism knowledge graphs.
 
-Part of the **CarcinoGenomic Platform** — a 5-layer computational pipeline for individualized carcinogen metabolism risk assessment from germline DNA.
+MetalloGraph maps the metabolism, DNA damage, repair pathways, and susceptibility modifiers associated with IARC heavy metal carcinogens, with a core focus on arsenic, cadmium, chromium(VI), nickel, and beryllium. The package also includes scientific extension modules for expanded metal coverage, oxidative stress biomarkers, population-aware pharmacogenomics, tissue-specific pathway views, toxicokinetic/toxicodynamic modeling, and cross-species extrapolation.
 
-Version: **0.0.1**
-Developed by: **Data analysis team @ KaziLab**
-Contact: **metallograph@kazilab.se**
+Part of the CarcinoGenomic Platform, a multi-layer pipeline for individualized carcinogen metabolism risk assessment from germline DNA.
+
+Version: **0.0.1**  
+Developed by: **Data analysis team @ KaziLab**  
+Contact: **metallograph@kazilab.se**  
 Copyright: **KaziLab**
 
 ## Acknowledgement
 
 Parts of this documentation and code were created with assistance from ChatGPT Codex and Claude Code.
 
-## Features
+## What Ships in the Repo
 
-- **Multi-LLM Extraction** — Describe a carcinogen metabolism pathway in plain English; OpenAI (GPT-4o) or local Ollama models extract structured nodes and edges automatically
-- **Mode-Aware Ingestion** — Use `exploratory` mode to keep provisional entities or `strict` mode to keep only canonically grounded content
-- **Manual Entry** — Add and annotate nodes and edges with full provenance and curation tracking
-- **Graph Analysis** — Shortest path, centrality, metabolism chain traversal, pathway subgraph, variant impact scoring
-- **Public DB Integration** — KEGG pathway lookups, CTD chemical-gene interactions, IARC carcinogen classifications
-- **Interactive Preview** — Color-coded Streamlit AGraph visualization with hover metadata, search/filter controls, zoom, and downloadable Plotly HTML exports
-- **Advanced Graph Viewer** — Dash Cytoscape viewer with sidebar search, legends, carcinogen filters, detail panel, image export, and saved layout JSON
-- **Validated vs Exploratory Views** — Filter the current graph to `all`, `validated only`, or `exploratory only` in the UI and export pipeline
-- **Rich Annotations** — Structured provenance records, source manifests, curated KEGG pathway coverage, PubMed IDs, tissue context, pharmacogenomic variants, activity scores
-- **Multiple Export Formats** — Standalone Plotly HTML, parseable app HTML, JSON, D3.js viewer (`graph-data.js`), GEXF (Gephi)
-- **Viewer Data Contract** — Export a Cytoscape-ready JSON bundle and saved preset layout for richer web-style exploration without maintaining custom JavaScript
-- **Validation** — Referential integrity checks at model level, dangling edge detection, carcinogen context validation
-- **Persistent Storage** — SQLite-backed revision history with explicit export visibility tracking and atomic operations
+MetalloGraph includes:
 
-## Quick Start
+- A curated reference graph with **122 nodes** and **144 edges**
+- LLM-assisted extraction with pluggable OpenAI and Ollama backends
+- Mode-aware ingestion with `exploratory` and `strict` validation behavior
+- Visibility-aware export with `all`, `validated_only`, and `exploratory_only`
+- Streamlit and Dash viewers for interactive graph exploration
+- SQLite-backed local revision storage
+- Scientific extensions for oxidative stress, expanded metals, population genomics, tissue subgraphs, TK/TD modeling, and cross-species scaling
+- Publication-style figure helpers for architecture, exemplar pathways, androgen pathways, and pharmacogenomic risk summaries
 
-### Try Without an API Key
+## Installation
 
-A pre-built Benzo[a]pyrene metabolism graph is included:
+For local development or documentation work, install from source:
 
 ```bash
 pip install -e .
-python examples/build_bap_graph.py
 ```
 
-This loads `examples/bap_graph.json` (20 nodes, 20 edges covering the full BaP → BPDE → DNA adduct pathway), runs graph analysis, and exports to HTML and JSON.
+Optional extras:
 
-For a no-API-key demonstration of strict vs exploratory handling and
-validated-only exports:
+| Group | Install | Provides |
+|---|---|---|
+| `llm` | `pip install -e ".[llm]"` | OpenAI backend support |
+| `ollama` | `pip install -e ".[ollama]"` | Ollama backend support |
+| `db` | `pip install -e ".[db]"` | KEGG and CTD HTTP lookups |
+| `streamlit` | `pip install -e ".[streamlit]"` | Streamlit app and AGraph preview |
+| `viewer` | `pip install -e ".[viewer]"` | Dash Cytoscape viewer |
+| `notebook` | `pip install -e ".[notebook]"` | Jupyter, Plotly, Matplotlib |
+| `dev` | `pip install -e ".[dev]"` | pytest, ruff, mypy |
+| `docs` | `pip install -e ".[docs]"` | Sphinx, MyST, Furo |
+| `all` | `pip install -e ".[all]"` | All optional features |
+
+## Quick Start
+
+### Run the Bundled Examples
+
+No API key is required for the bundled example scripts.
 
 ```bash
+python examples/build_bap_graph.py
 python examples/mode_visibility_demo.py
+python examples/population_and_tissue_demo.py
+python examples/oxidative_stress_and_expanded_metals_demo.py
 ```
 
-<details>
-<summary>Sample output</summary>
+These cover:
 
-```
-Loaded graph: 20 nodes, 20 edges
+- loading and exporting a bundled benzo[a]pyrene graph
+- strict vs exploratory merge behavior and visibility-aware exports
+- population pharmacogenomics and tissue-specific pathway extraction
+- oxidative stress biomarkers and expanded metal profiles
 
-Shortest path CYP1A1 → BPDE-dG: CYP1A1 → BPDE → BPDE_dG
+### Use the Library Directly
 
-Top-5 nodes by degree centrality:
-  CYP1A1        0.263
-  BPDE          0.211
-  CYP1B1        0.158
-  BPDE_dG       0.158
-  BPDE_GSH      0.158
+Install `MetalloGraph[llm]` for the OpenAI backend or `MetalloGraph[ollama]`
+for the Ollama backend before using `extract_graph`.
 
-BaP metabolism chain: 16 nodes, 13 edges
-  Activation edges:    4
-  Detoxification edges: 3
-  Adduct edges:        1
-  Repair edges:        3
+```python
+from MetalloGraph import (
+    GraphEngine,
+    GraphMode,
+    GraphVisibility,
+    centrality,
+    extract_graph,
+    to_json,
+)
 
-Variant impact score for CYP1A1:
-  Activity score:        1.0
-  Downstream adducts:    1
-  Impact score:          1.00
-```
+kg = extract_graph(
+    "Arsenic is methylated by AS3MT to MMA(III), which contributes to oxidative DNA damage.",
+    mode=GraphMode.EXPLORATORY,
+)
 
-</details>
+engine = GraphEngine()
+engine.merge(kg, mode=GraphMode.EXPLORATORY)
 
-### Sample JSON
-
-```json
-{
-  "nodes": [
-    {"id": "BaP", "label": "Benzo[a]pyrene", "type": "Carcinogen", "group": "PAH", "iarc": "Group 1"},
-    {"id": "CYP1A1", "label": "CYP1A1", "type": "Enzyme", "phase": "I", "role": "Activation"},
-    {"id": "BPDE", "label": "BPDE", "type": "Metabolite", "reactivity": "High"},
-    {"id": "BPDE_dG", "label": "BPDE-N2-dG", "type": "DNA_Adduct"}
-  ],
-  "edges": [
-    {"source": "CYP1A1", "target": "BPDE", "type": "ACTIVATES", "carcinogen": "BaP"},
-    {"source": "BPDE", "target": "BPDE_dG", "type": "FORMS_ADDUCT", "carcinogen": "BaP"}
-  ]
-}
+scores = centrality(engine, method="degree")
+to_json(engine, "graph_validated.json", visibility=GraphVisibility.VALIDATED_ONLY)
 ```
 
-### Streamlit App
+### Run the Streamlit App
 
 ```bash
 pip install -e ".[streamlit]"
 streamlit run MetalloGraph/app.py
 ```
 
-App mode defaults to `stateless`, which disables server-side saves and
-is appropriate for public web deployment. To enable local revision history
-and file saves on your own machine:
+App mode defaults to `stateless`. To enable local revision history:
 
 ```bash
 export MetalloGraph_MODE=local
 streamlit run MetalloGraph/app.py
 ```
 
-### Jupyter
+If you want LLM extraction in the UI, set an API key:
 
 ```bash
-pip install -e ".[notebook]"
-jupyter lab
+export OPENAI_API_KEY="sk-..."
 ```
 
-No notebook file is currently bundled in this repository. Use the installed
-package from your own notebook, or start from the runnable examples in
-`examples/`.
-
-### Advanced Viewer
+### Launch the Dash Viewer
 
 ```bash
 pip install -e ".[viewer]"
@@ -155,257 +150,77 @@ launch_dash_viewer(
 )
 ```
 
-### Python Library
+## Scientific Extension Modules
 
-```bash
-pip install -e .
-```
+MetalloGraph extends beyond the core reference graph:
 
-```python
-from MetalloGraph import (
-    GraphEngine,
-    GraphMode,
-    GraphVisibility,
-    centrality,
-    extract_graph,
-    metabolism_chain,
-    to_json,
-)
-
-# LLM extraction (requires OpenAI API key)
-# exploratory: keep unmatched or custom content
-kg = extract_graph(
-    "Benzo[a]pyrene is activated by CYP1A1...",
-    mode=GraphMode.EXPLORATORY,
-)
-engine = GraphEngine()
-engine.merge(kg, mode=GraphMode.EXPLORATORY)
-
-# Analysis
-scores = centrality(engine, method="degree")
-chain = metabolism_chain(engine, "BaP")
-
-# Visibility-aware export
-to_json(engine, "graph_validated.json", visibility=GraphVisibility.VALIDATED_ONLY)
-```
-
-#### Using Ollama (Local LLM)
-
-```python
-from MetalloGraph import GraphMode, extract_graph
-from MetalloGraph.llm_backend import OllamaBackend
-
-backend = OllamaBackend(base_url="http://localhost:11434")
-kg = extract_graph(
-    "BaP is activated by CYP1A1...",
-    backend=backend,
-    model="llama3.1",
-    mode=GraphMode.EXPLORATORY,
-)
-```
-
-#### Public Database Integration
-
-```python
-from MetalloGraph import GraphMode
-from MetalloGraph.db_clients import IARCClassifier
-from MetalloGraph.seeder import seed_from_ctd, seed_from_kegg_pathway
-
-# Seed from KEGG pathway
-kg = seed_from_kegg_pathway("hsa05204", mode=GraphMode.STRICT)
-
-# Seed from CTD
-kg = seed_from_ctd("Benzo(a)pyrene", mode=GraphMode.EXPLORATORY)
-
-# IARC classification lookup
-clf = IARCClassifier()
-clf.classify("Benzo[a]pyrene")  # → IARCGroup.GROUP_1
-```
-
-#### Reference Curation Metadata
-
-```python
-from MetalloGraph import CURATION_SOURCE_MANIFEST, REFERENCE_KEGG_PATHWAYS
-
-primary_sources = CURATION_SOURCE_MANIFEST["primary_sources"]
-kegg_ids = [entry["pathway_id"] for entry in REFERENCE_KEGG_PATHWAYS]
-```
-
-#### Manuscript-Aligned Showcase Summary
-
-```python
-from MetalloGraph import build_full_legends_architecture_summary
-
-summary = build_full_legends_architecture_summary()
-
-summary.node_count          # 96
-summary.edge_count          # 102
-summary.node_type_counts    # {'Carcinogen': 15, 'Enzyme': 36, ...}
-summary.edge_type_counts    # {'ACTIVATES': 30, 'DETOXIFIES': 23, ...}
-summary.carcinogen_classes  # grouped class inventories for section 2.2 rewrites
-```
-
-#### Optional Androgen Module
-
-```python
-from MetalloGraph import build_androgen_module_graph, build_full_legends_graph
-
-androgen_only = build_androgen_module_graph()
-showcase_with_androgen = build_full_legends_graph(include_androgen_module=True)
-```
-
-## Configuration
-
-Set your OpenAI API key as an environment variable:
-
-```bash
-export OPENAI_API_KEY="sk-..."
-```
-
-Or enter it in the Streamlit sidebar when running the app.
-
-For Streamlit Cloud deployment, add the key to `.streamlit/secrets.toml`:
-
-```toml
-OPENAI_API_KEY = "sk-..."
-```
-
-## Graph Modes and Visibility
-
-Two separate controls now shape how data moves through the system:
-
-- **Graph mode** controls ingestion behavior:
-  - `exploratory` keeps unmatched or custom entities and marks them as provisional
-  - `strict` keeps only canonically grounded nodes and edges
-- **Graph visibility** controls viewing and export behavior:
-  - `all`
-  - `validated_only`
-  - `exploratory_only`
-
-Typical pattern:
-
-```python
-from MetalloGraph import (
-    GraphEngine,
-    GraphMode,
-    GraphRepository,
-    GraphVisibility,
-    ViewerLayoutMode,
-    launch_dash_viewer,
-    write_cytoscape_bundle,
-    extract_graph,
-    to_interactive_html,
-    to_plotly_html,
-)
-
-engine = GraphEngine()
-kg = extract_graph(
-    "BaP induces CYP1A1 and forms BPDE adducts",
-    mode=GraphMode.STRICT,
-)
-engine.merge(kg, mode=GraphMode.STRICT)
-
-to_interactive_html(
-    engine,
-    "validated_graph.html",
-    visibility=GraphVisibility.VALIDATED_ONLY,
-)
-
-to_plotly_html(
-    engine,
-    "validated_graph_plotly.html",
-    visibility=GraphVisibility.VALIDATED_ONLY,
-)
-
-write_cytoscape_bundle(
-    engine,
-    "validated_graph_cytoscape.json",
-    visibility=GraphVisibility.VALIDATED_ONLY,
-    layout_mode=ViewerLayoutMode.PRESET,
-)
-
-with GraphRepository("data/MetalloGraph.sqlite3") as repo:
-    repo.save_engine(
-        graph_key="bap_validated",
-        graph_name="BaP Validated",
-        engine=engine,
-        visibility=GraphVisibility.VALIDATED_ONLY,
-    )
-```
+- `MetalloGraph.population_genomics` provides allele-frequency lookups, population risk profiles, and population-aware panel builders
+- `MetalloGraph.tissue_subgraphs` extracts tissue-focused pathway slices and compares tissue metabolism capacity
+- `MetalloGraph.oxidative_stress` models ROS pathways, oxidative stress biomarkers, and biomarker-based risk summaries
+- `MetalloGraph.expanded_metals` adds lead, mercury, cobalt, and antimony profiles with IARC classifications and co-exposure helpers
+- `MetalloGraph.tk_td_modeling` provides simplified TK/TD scenario modeling and dose metrics
+- `MetalloGraph.cross_species` provides allometric scaling and uncertainty-factor helpers for extrapolation
+- `MetalloGraph.figure_architecture` and related figure modules generate publication-style summaries
 
 ## Project Structure
 
-```
+```text
 MetalloGraph/
-├── __init__.py          # Public API exports
-├── app.py               # Streamlit UI orchestrator
-├── branding.py          # Version and metadata
-├── config.py            # App modes, graph modes, and visibility enums
-├── engine.py            # NetworkX-backed graph engine
-├── exporter.py          # JSON, D3.js, HTML, GEXF export
-├── graph_filters.py     # Validated/exploratory graph filtering helpers
-├── graph_analysis.py    # Shortest path, centrality, metabolism chains
-├── grounding.py         # Canonical grounding and strict-mode preparation
-├── llm_backend.py       # Pluggable LLM backends (OpenAI, Ollama)
-├── llm_extractor.py     # LLM prompt + extraction pipeline
-├── models.py            # Pydantic data models (Node, Edge, KnowledgeGraph)
-├── reference_data.py    # Gene panels and activity scores
-├── seeder.py            # DB-to-KnowledgeGraph conversion
-├── storage.py           # SQLite revision history
+├── __init__.py
+├── app.py
+├── branding.py
+├── config.py
+├── engine.py
+├── exporter.py
+├── graph_analysis.py
+├── graph_filters.py
+├── grounding.py
+├── llm_backend.py
+├── llm_extractor.py
+├── models.py
+├── population_genomics.py
+├── tissue_subgraphs.py
+├── oxidative_stress.py
+├── expanded_metals.py
+├── tk_td_modeling.py
+├── cross_species.py
+├── figure_architecture.py
+├── pharmacogenomic_risk_figure.py
+├── exemplar_pathways_figure.py
+├── androgen_publication_figure.py
+├── reference_data.py
+├── storage.py
+├── viewer_dash.py
 ├── db_clients/
-│   ├── kegg.py          # KEGG REST API client
-│   ├── ctd.py           # CTD chemical-gene interaction client
-│   └── iarc.py          # Bundled IARC classification data
-├── ui_extract.py        # Tab: LLM extraction
-├── ui_manual.py         # Tab: manual node/edge entry
-├── ui_preview.py        # Tab: interactive graph preview
-└── ui_data.py           # Tab: raw data view
+├── map/
+├── temp_kg/
 examples/
-├── bap_graph.json       # Pre-built BaP metabolism graph (no API key needed)
-├── build_bap_graph.py   # Demo script: load → analyze → export
-└── mode_visibility_demo.py  # Demo script: strict ingestion + filtered export/save
+├── bap_graph.json
+├── build_bap_graph.py
+├── mode_visibility_demo.py
+├── population_and_tissue_demo.py
+├── oxidative_stress_and_expanded_metals_demo.py
+docs/
 tests/
-├── test_integration.py  # End-to-end pipeline test
-├── test_engine.py
-├── test_models.py
-├── test_exporter.py
-├── test_graph_analysis.py
-├── test_llm_backend.py
-├── test_llm_extractor.py
-├── test_db_clients.py
-├── test_seeder.py
-├── test_reference_data.py
-├── test_config.py
-└── test_storage.py
 ```
 
-## Node & Edge Types
+## Documentation
 
-**Nodes:** Carcinogen, Enzyme, Gene, Metabolite, DNA_Adduct, Pathway, Tissue
+Build the Sphinx docs locally with:
 
-**Edges:** ACTIVATES, DETOXIFIES, TRANSPORTS, FORMS_ADDUCT, REPAIRS, PATHWAY, EXPRESSED_IN, INDUCES, INHIBITS, ENCODES, CUSTOM
+```bash
+pip install -r docs/requirements.txt
+sphinx-build -b html docs docs/_build/html
+```
 
 ## Development
 
 ```bash
 pip install -e ".[all]"
-pytest                           # runs with --cov, 85% threshold gate
+pytest
 ruff check .
 mypy MetalloGraph/
 ```
-
-### Optional dependency groups
-
-| Group | Install | Provides |
-|-------|---------|----------|
-| `llm` | `pip install -e ".[llm]"` | OpenAI API support |
-| `ollama` | `pip install -e ".[ollama]"` | Ollama local LLM support |
-| `db` | `pip install -e ".[db]"` | KEGG/CTD HTTP clients |
-| `streamlit` | `pip install -e ".[streamlit]"` | Streamlit web app |
-| `notebook` | `pip install -e ".[notebook]"` | Jupyter + Plotly/Matplotlib |
-| `dev` | `pip install -e ".[dev]"` | pytest, ruff, mypy |
-| `docs` | `pip install -e ".[docs]"` | Sphinx + Furo |
-| `all` | `pip install -e ".[all]"` | Everything |
 
 ## License
 

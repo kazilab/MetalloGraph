@@ -1,0 +1,55 @@
+``MetalloGraph.reference_data``
+===============================
+
+Curated gene panels and activity scores from the CarcinoGenomic Platform.
+
+Gene Panel Data
+---------------
+
+.. data:: MetalloGraph.reference_data.TIER1_GENES
+
+   List of 13 Tier 1 core carcinogen-metabolizing enzyme dictionaries.
+
+.. data:: MetalloGraph.reference_data.TIER2_GENES
+
+   List of 23 Tier 2 extended gene panel dictionaries.
+
+.. data:: MetalloGraph.reference_data.CURATION_SOURCE_MANIFEST
+
+   Structured curation-source manifest describing the manuscript-aligned
+   primary sources and the implementation-level supporting sources used by
+   MetalloGraph.
+
+.. data:: MetalloGraph.reference_data.REFERENCE_KEGG_PATHWAYS
+
+   Curated KEGG pathway catalog used to track the reference pathway context
+   for carcinogen metabolism and DNA-damage interpretation.
+
+.. data:: MetalloGraph.reference_data.ACTIVITY_SCORES
+
+   Dictionary mapping gene IDs to lists of per-allele activity score entries.
+   Each entry has ``allele``, ``value``, ``phenotype``, and ``confidence`` keys.
+
+.. data:: MetalloGraph.reference_data.ACTIVITY_SCORE_METADATA
+
+   Dictionary mapping gene IDs to evidence metadata for each activity score
+   table, including ``evidence_basis``, ``note``, and supporting
+   ``references``.
+
+Panel Builders
+--------------
+
+.. autofunction:: MetalloGraph.reference_data.build_tier1_panel
+
+.. autofunction:: MetalloGraph.reference_data.build_tier2_panel
+
+.. autofunction:: MetalloGraph.reference_data.build_full_panel
+
+Lookups
+-------
+
+.. autofunction:: MetalloGraph.reference_data.get_activity_scores
+
+.. autofunction:: MetalloGraph.reference_data.get_activity_score_metadata
+
+.. autofunction:: MetalloGraph.reference_data.get_activity_score_references

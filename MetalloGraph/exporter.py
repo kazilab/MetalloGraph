@@ -80,14 +80,14 @@ def _builtin_viewer_template() -> str:
   <title>{APP_NAME} Viewer</title>
   <style>
     :root {{
-      --bg: #08111f;
-      --panel: rgba(8, 17, 31, 0.82);
-      --panel-border: rgba(142, 176, 205, 0.22);
-      --text: #e6edf7;
-      --muted: #95a6bc;
-      --accent: #76c3ff;
-      --node-stroke: rgba(8, 17, 31, 0.88);
-      --edge: rgba(159, 178, 199, 0.42);
+      --bg: #f0f2f5;
+      --panel: rgba(255, 255, 255, 0.92);
+      --panel-border: rgba(0, 0, 0, 0.12);
+      --text: #1a1d23;
+      --muted: #5f6673;
+      --accent: #01696f;
+      --node-stroke: rgba(240, 242, 245, 0.88);
+      --edge: rgba(80, 90, 110, 0.35);
       --dim: 0.16;
     }}
     * {{ box-sizing: border-box; }}
@@ -95,8 +95,8 @@ def _builtin_viewer_template() -> str:
       margin: 0;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background:
-        radial-gradient(circle at top, rgba(50, 110, 167, 0.28), transparent 42%),
-        linear-gradient(180deg, #0d1b2a 0%, #08111f 100%);
+        radial-gradient(circle at top, rgba(1, 105, 111, 0.08), transparent 42%),
+        linear-gradient(180deg, #f0f2f5 0%, #e8eaef 100%);
       color: var(--text);
       min-height: 100vh;
     }}
@@ -951,7 +951,7 @@ def to_plotly_figure(
                     "size": size,
                     "color": color,
                     "symbol": symbol,
-                    "line": {"color": "#08111f", "width": 1.5},
+                    "line": {"color": "#f0f2f5", "width": 1.5},
                     "opacity": 0.92,
                 },
                 name=node_type,
@@ -962,10 +962,10 @@ def to_plotly_figure(
 
     figure.update_layout(
         title=title or f"{APP_NAME} Knowledge Graph",
-        paper_bgcolor="#08111f",
-        plot_bgcolor="#08111f",
-        font={"family": "Inter, system-ui, sans-serif", "color": "#e6edf7"},
-        hoverlabel={"bgcolor": "#0f1726", "font": {"color": "#e6edf7"}},
+        paper_bgcolor="#f0f2f5",
+        plot_bgcolor="#f0f2f5",
+        font={"family": "Inter, system-ui, sans-serif", "color": "#1a1d23"},
+        hoverlabel={"bgcolor": "#ffffff", "font": {"color": "#1a1d23"}},
         margin={"l": 24, "r": 24, "t": 68, "b": 24},
         showlegend=True,
         legend={
@@ -990,7 +990,7 @@ def to_plotly_figure(
                 "x": 1,
                 "y": 1.06,
                 "showarrow": False,
-                "font": {"size": 12, "color": "#95a6bc"},
+                "font": {"size": 12, "color": "#5f6673"},
                 "xanchor": "right",
             }
         ],
