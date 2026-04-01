@@ -6,8 +6,12 @@ analyze tissue-specific metabolism, and identify cancer site-specific pathways.
 
 from __future__ import annotations
 
+import argparse
+import copy
+import json
 from dataclasses import dataclass, field
 from enum import Enum
+from pathlib import Path
 from typing import Any
 
 from .engine import GraphEngine
@@ -223,6 +227,577 @@ TISSUE_EXPRESSION_PATTERNS: dict[str, dict[str, Any]] = {
     },
 }
 
+# ── GTEx v8 quantitative expression data ──────────────────────────────────
+
+_GTEX_DATA_FILE = Path(__file__).parent / "data" / "tissue_expression_data.json"
+_GTEX_CACHE: dict | None = None
+
+# Mapping from TissueType enum values to GTEx tissue name strings
+_TISSUE_TO_GTEX: dict[TissueType, str] = {
+    TissueType.LIVER: "Liver",
+    TissueType.LUNG: "Lung",
+    TissueType.PROSTATE: "Prostate",
+    TissueType.BLADDER: "Bladder",
+    TissueType.COLON: "Colon",
+    TissueType.BREAST: "Breast",
+    TissueType.KIDNEY: "Kidney",
+    TissueType.ESOPHAGUS: "Esophagus",
+}
+
+_PHASE1_GENES = [
+    "CYP1A1", "CYP1A2", "CYP1B1", "CYP2A6", "CYP2A13", "CYP2E1",
+    "CYP3A4", "CYP3A5", "CYP17A1", "CYP19A1", "EPHX1", "AHR", "ARNT", "AHRR",
+]
+_PHASE2_CONJUGATION_GENES = [
+    "GSTM1", "GSTP1", "GSTT1", "GSTO1", "GSTO2",
+    "NAT1", "NAT2", "SULT1A1",
+    "UGT1A1", "UGT2B7", "UGT2B15", "UGT2B17",
+    "COMT", "AS3MT",
+]
+_PHASE2_OTHER_GENES = [
+    "NQO1", "ALDH2", "ADH1B", "ADH1C", "ADH5",
+    "AKR1C2", "AKR1C3", "SRD5A1", "SRD5A2", "HSD3B2",
+    "CCBL1", "MT1A", "MT2A",
+]
+_TRANSPORT_GENES = ["ABCB1", "ABCC2", "ABCG2", "SLC11A1"]
+_DNA_REPAIR_GENES = ["XRCC1", "MGMT", "OGG1", "ERCC2", "XPC", "FANCD2", "PARP1"]
+_IMMUNE_GENES = ["HLA-DPB1"]
+_TISSUE_REPORT_CATEGORIES: dict[str, list[str]] = {
+    "Phase I (Bioactivation/Oxidation)": _PHASE1_GENES,
+    "Phase II (Conjugation)": _PHASE2_CONJUGATION_GENES,
+    "Phase II (Reduction/Other)": _PHASE2_OTHER_GENES,
+    "Transporters": _TRANSPORT_GENES,
+    "DNA Repair": _DNA_REPAIR_GENES,
+    "Immune": _IMMUNE_GENES,
+}
+_TISSUE_CARCINOGEN_CLASS_RANKINGS: dict[str, list[tuple[str, str]]] = {
+    "Liver": [
+        (
+            "PAHs (Polycyclic Aromatic Hydrocarbons)",
+            "CYP1A1/1A2/3A4/EPHX1 all highly expressed; GSTM1 detox capacity present",
+        ),
+        (
+            "Nitrosamines / N-Nitroso Compounds",
+            "CYP2A6 (2nd-highest hepatic CYP) and CYP2E1 (dominant activator) both liver-dominant",
+        ),
+        (
+            "Aflatoxins",
+            "CYP3A4 + EPHX1 activation pathway fully expressed; UGT1A1/SULT1A1 detox present",
+        ),
+        (
+            "Alcohols and Aldehydes",
+            "ADH1B, ADH1C (highest overall expression), ALDH2 all liver-dominant",
+        ),
+        (
+            "Aromatic Amines / HCAs",
+            "NAT2 liver-dominant; SULT1A1 high; GSTM1 moderate; hepatic arylamine activation complete",
+        ),
+        (
+            "Chlorinated Solvents",
+            "CYP2E1 is the dominant activator for TCE, vinyl chloride; liver is primary exposure organ",
+        ),
+        (
+            "Estrogens / Endocrine Disruptors",
+            "CYP3A4 (estrogen hydroxylation), UGT1A1 conjugation; moderate CYP19A1",
+        ),
+        (
+            "Heavy Metals (Arsenic, Cadmium)",
+            "AS3MT arsenic methylation liver-dominant; MT1A/MT2A sequestration present",
+        ),
+    ],
+    "Lung": [
+        (
+            "PAHs (Polycyclic Aromatic Hydrocarbons)",
+            "CYP1A1 expressed (lung-inducible); AHR signaling (AHRR lung-enriched); GSTP1 very high detox",
+        ),
+        (
+            "Tobacco-Specific Nitrosamines (TSNAs / NNK)",
+            "CYP2A13 lung-specific CYP (NNK primary activator); CYP2E1 present",
+        ),
+        (
+            "Dioxins / Furans (AhR Ligands)",
+            "AHRR specifically enriched in lung; AHR/ARNT expressed; CYP1A1 inducible",
+        ),
+        (
+            "Aldehydes (Acrolein, Formaldehyde)",
+            "ADH1B and ALDH2 moderate lung expression; direct mucosal exposure",
+        ),
+        (
+            "Heavy Metals (Cadmium, Hexavalent Chromium, Arsenic)",
+            "AS3MT present; MT2A expressed; lung is primary inhalation route",
+        ),
+        (
+            "HCAs (Heterocyclic Amines)",
+            "NAT1 present; NQO1 moderate; lung exposure via secondhand smoke",
+        ),
+        (
+            "Asbestos / Mineral Fibers",
+            "Oxidative stress pathway; NQO1 present; PARP1 DNA repair active",
+        ),
+    ],
+    "Prostate": [
+        (
+            "Androgens and Androgen-Activating Compounds",
+            "SRD5A2 (DHT synthesis), SRD5A1, HSD3B2, CYP17A1 expressed; androgen axis complete",
+        ),
+        (
+            "Estrogens / Estrogenic Compounds",
+            "CYP1B1 is dominant Phase I enzyme in prostate; COMT catechol-estrogen detox present",
+        ),
+        (
+            "PAHs (Polycyclic Aromatic Hydrocarbons)",
+            "CYP1B1 high (PAH activator); GSTM1 expressed; epidemiological links to grilled-meat exposure",
+        ),
+        (
+            "Cadmium and Heavy Metals",
+            "Cadmium epidemiologically linked to prostate cancer; CCBL1, MT2A expressed",
+        ),
+        (
+            "HCAs / Dietary Carcinogens",
+            "NAT1 present; AKR1C3 expressed; well-done red meat associations",
+        ),
+        (
+            "Pesticides / Organochlorines",
+            "Lipophilic accumulation in prostate stroma; CYP3A5 expressed",
+        ),
+    ],
+    "Bladder": [
+        (
+            "Aromatic Amines (Benzidine, 4-ABP, 2-Naphthylamine)",
+            "CYP1A1 highly expressed in bladder (top IARC Group 1 mechanism); GSTP1 very high; NAT2 low -> reduced detox",
+        ),
+        (
+            "PAHs (Polycyclic Aromatic Hydrocarbons)",
+            "CYP1A1 high (bladder nTPM ~= liver levels); GSTP1 abundant detox",
+        ),
+        (
+            "Chlorinated Solvents (TCE, Perchloroethylene)",
+            "CYP2E1 present; GSTP1 detox; occupational/environmental exposure route",
+        ),
+        (
+            "Nitrosamines",
+            "Urinary concentration effect; CYP2E1 present in bladder epithelium",
+        ),
+        (
+            "Acrolein (Cyclophosphamide metabolite)",
+            "Direct urothelial toxin; GSTP1 conjugation; ALDH2 moderate",
+        ),
+        (
+            "Arsenic",
+            "Drinking water exposure; AS3MT low -> limited methylation detox",
+        ),
+    ],
+    "Colon": [
+        (
+            "HCAs (Heterocyclic Amines from cooked meat)",
+            "NAT1/NAT2 both expressed; NQO1 high; strong epidemiological association",
+        ),
+        (
+            "Dietary N-Nitroso Compounds (DNOCs)",
+            "CYP2E1 expressed; direct colonic exposure from processed meat",
+        ),
+        (
+            "Secondary Bile Acids",
+            "UGT2B7 present; AKR1C3 expressed; GSTP1 very high detox",
+        ),
+        (
+            "PAHs (from dietary char/smoke)",
+            "CYP1B1 and GSTM1 expressed; dietary PAH delivery to mucosa",
+        ),
+        (
+            "Fiber-fermentation Metabolites / Butyrate",
+            "NQO1 very high in colon; protective and carcinogenic metabolic balance",
+        ),
+        (
+            "Alcohol (ethanol metabolites)",
+            "ADH1B/ADH1C/ALDH2 all expressed; acetaldehyde mucosal exposure",
+        ),
+    ],
+    "Breast": [
+        (
+            "Estrogens / Estrogenic Endocrine Disruptors",
+            "CYP19A1 (aromatase) present; CYP1B1 high (4-OH-E2 formation); COMT catechol detox",
+        ),
+        (
+            "PAHs (Polycyclic Aromatic Hydrocarbons)",
+            "CYP1B1 dominant activator; NQO1 very high protective; GSTM1 expressed",
+        ),
+        (
+            "Aldehydes (Acetaldehyde from alcohol)",
+            "ADH1B highest breast expression of all tissues after liver; ALDH2 moderate",
+        ),
+        (
+            "Organochlorine Pesticides / PCBs",
+            "Lipophilic accumulation in breast adipose; CYP1B1 activation; AhR-mediated",
+        ),
+        (
+            "HCAs",
+            "AKR1C3 breast-enriched; NAT1 expressed; grilled-meat dietary exposure",
+        ),
+        (
+            "Radiation / Oxidative DNA Damage",
+            "BRCA pathway context; PARP1, XRCC1, OGG1 all expressed; NQO1 very high antioxidant",
+        ),
+    ],
+    "Kidney": [
+        (
+            "Heavy Metals (Cadmium, Mercury, Lead, Arsenic)",
+            "CCBL1 kidney-enriched (cysteine-metal conjugate processing); MT1A/MT2A expressed; primary excretory organ",
+        ),
+        (
+            "Chlorinated Solvents (Trichloroethylene / TCE)",
+            "GSTP1 extremely high (renal GSH-conjugate processing); CCBL1 renal-specific beta-lyase activation",
+        ),
+        (
+            "Aflatoxins",
+            "Renal proximal tubule is secondary target; EPHX1 expressed; GSTP1 detox",
+        ),
+        (
+            "Aristolochic Acid",
+            "NQO1 high (reductive activation); direct tubular cell exposure; endemic nephropathy",
+        ),
+        (
+            "PAHs",
+            "GSTP1 very high; CYP1B1 expressed; occupational/environmental exposure",
+        ),
+        (
+            "Nitrosamines",
+            "CYP2E1 expressed; UGT2B7 present; renal tubule concentration effect",
+        ),
+        (
+            "Ochratoxin A (mycotoxin)",
+            "Direct proximal tubule toxin; ABCC2/ABCG2 transporter expression determines accumulation",
+        ),
+    ],
+    "Esophagus": [
+        (
+            "Acetaldehyde / Alcohol",
+            "ADH1B/ADH1C/ALDH2 expressed; direct mucosal contact; ALDH2 polymorphism major risk factor",
+        ),
+        (
+            "PAHs (from tobacco smoke, smoked foods)",
+            "GSTP1 extremely high (highest of all tissues); CYP1A1 expressed; direct mucosal exposure",
+        ),
+        (
+            "Nitrosamines (tobacco-specific)",
+            "CYP2E1 present; direct contact from tobacco smoke and pickled foods",
+        ),
+        (
+            "Thermal Injury / Hot Beverages",
+            "Physical carcinogenesis + chemical co-exposure; NQO1/COMT expressed",
+        ),
+        (
+            "Aflatoxins (dietary)",
+            "EPHX1 very high in esophagus; direct dietary delivery; GSTM1 detox",
+        ),
+        (
+            "Aromatic Amines",
+            "GSTP1 very high provides detox capacity; CYP1A1 activation possible",
+        ),
+    ],
+}
+
+
+def _load_gtex_data() -> dict:
+    """Lazy-load and cache the GTEx tissue expression JSON data."""
+    global _GTEX_CACHE
+    if _GTEX_CACHE is None:
+        if not _GTEX_DATA_FILE.exists():
+            raise FileNotFoundError(
+                f"GTEx expression data not found at {_GTEX_DATA_FILE}. "
+                "Ensure tissue_expression_data.json is in the data/ directory."
+            )
+        with open(_GTEX_DATA_FILE, "r") as fh:
+            _GTEX_CACHE = json.load(fh)
+    return _GTEX_CACHE
+
+
+def get_available_gtex_tissues() -> list[str]:
+    """Return the list of tissue names with GTEx expression data."""
+    data = _load_gtex_data()
+    return list(data["metadata"]["tissues"])
+
+
+def get_available_gtex_genes() -> list[str]:
+    """Return sorted list of gene symbols in the GTEx expression dataset."""
+    data = _load_gtex_data()
+    return sorted(data["expression"].keys())
+
+
+def get_available_tissues() -> list[str]:
+    """Compatibility alias returning all GTEx-backed tissue names."""
+    return get_available_gtex_tissues()
+
+
+def get_available_genes() -> list[str]:
+    """Compatibility alias returning all GTEx-backed gene symbols."""
+    return get_available_gtex_genes()
+
+
+def get_tissue_weights(tissue: TissueType | str) -> dict[str, float]:
+    """Return GTEx normalized expression weights for all genes in a tissue.
+
+    Weights are normalized to each gene's maximum-expressing tissue (max = 1.0).
+
+    Args:
+        tissue: TissueType enum value or GTEx tissue name string.
+
+    Returns:
+        {gene_symbol: weight_float} dictionary.
+    """
+    gtex_name = _resolve_gtex_tissue(tissue)
+    data = _load_gtex_data()
+    return {gene: vals[gtex_name] for gene, vals in data["weights"].items()}
+
+
+def get_tissue_expression(tissue: TissueType | str) -> dict[str, float]:
+    """Return raw nTPM expression values for all genes in a tissue.
+
+    Args:
+        tissue: TissueType enum value or GTEx tissue name string.
+
+    Returns:
+        {gene_symbol: nTPM_float} dictionary.
+    """
+    gtex_name = _resolve_gtex_tissue(tissue)
+    data = _load_gtex_data()
+    return {gene: vals[gtex_name] for gene, vals in data["expression"].items()}
+
+
+def weight_activity_scores(
+    activity_scores: dict[str, float],
+    tissue: TissueType | str,
+) -> dict[str, float]:
+    """Multiply per-gene activity scores by tissue-specific expression weights.
+
+    Genes absent from the GTEx dataset are returned unchanged (weight 1.0).
+
+    Args:
+        activity_scores: {gene_symbol: score} mapping.
+        tissue: TissueType enum value or GTEx tissue name string.
+
+    Returns:
+        {gene_symbol: weighted_score} dictionary.
+    """
+    weights = get_tissue_weights(tissue)
+    return {
+        gene: round(score * weights.get(gene, 1.0), 6)
+        for gene, score in activity_scores.items()
+    }
+
+
+def generate_tissue_report(
+    tissue: TissueType | str,
+    threshold: float = 0.05,
+) -> str:
+    """Generate a human-readable summary of tissue-specific enzyme expression.
+
+    Args:
+        tissue: TissueType enum value or GTEx tissue name string.
+        threshold: Minimum weight to include a gene (default 0.05).
+
+    Returns:
+        Multi-line report string.
+    """
+    gtex_name = _resolve_gtex_tissue(tissue)
+    weights = get_tissue_weights(tissue)
+    expression = get_tissue_expression(tissue)
+
+    included = {g: (weights[g], expression[g]) for g in weights if weights[g] >= threshold}
+    excluded = {g: (weights[g], expression[g]) for g in weights if weights[g] < threshold}
+
+    sorted_included = sorted(included.items(), key=lambda x: x[1][0], reverse=True)
+
+    lines = [
+        "=" * 70,
+        f"  MetalloGraph Tissue Report: {gtex_name.upper()}",
+        f"  Threshold: weight >= {threshold} (>={threshold*100:.0f}% of maximum-expressing tissue)",
+        f"  Data: GTEx v8 via Human Protein Atlas | Units: nTPM weights",
+        "=" * 70,
+        "",
+        f"INCLUDED ENZYMES ({len(included)} of {len(weights)} total):",
+        "-" * 70,
+    ]
+
+    for category_name, category_genes in _TISSUE_REPORT_CATEGORIES.items():
+        category_rows = [(g, w, e) for g, (w, e) in sorted_included if g in category_genes]
+        if not category_rows:
+            continue
+        lines.append("")
+        lines.append(f"  [{category_name}]")
+        lines.append(f"  {'Gene':<12} {'Weight':>8}  {'nTPM':>10}  Bar")
+        lines.append(f"  {'-'*12} {'-'*8}  {'-'*10}  {'-'*20}")
+        for gene, w, e in category_rows:
+            bar_len = max(1, int(w * 20))
+            bar = "#" * bar_len
+            lines.append(f"  {gene:<12} {w:>8.4f}  {e:>10.1f}  {bar}")
+
+    lines.append("")
+    lines.append(f"EXCLUDED ENZYMES ({len(excluded)}) [weight < {threshold}]:")
+    lines.append("-" * 70)
+    exc_str = ", ".join(
+        f"{g}({weights[g]:.3f})"
+        for g in sorted(excluded.keys())
+        if weights[g] > 0
+    )
+    zero_str = ", ".join(g for g in sorted(excluded.keys()) if weights[g] == 0.0)
+    if exc_str:
+        lines.append(f"  Low expression:  {exc_str}")
+    if zero_str:
+        lines.append(f"  Zero expression: {zero_str}")
+
+    lines.append("")
+    lines.append("CARCINOGEN CLASS RELEVANCE:")
+    lines.append("-" * 70)
+    for rank, (class_name, rationale) in enumerate(get_top_carcinogen_classes_for_tissue(tissue), start=1):
+        lines.append(f"  {rank}. {class_name}")
+        lines.append(f"     {rationale}")
+
+    lines.append("")
+    lines.append("=" * 70)
+
+    return "\n".join(lines)
+
+
+def _resolve_gtex_tissue(tissue: TissueType | str) -> str:
+    """Resolve a TissueType or string to a GTEx tissue name."""
+    if isinstance(tissue, TissueType):
+        gtex_name = _TISSUE_TO_GTEX.get(tissue)
+        if gtex_name is None:
+            raise ValueError(
+                f"No GTEx data available for {tissue.value}. "
+                f"Available: {list(_TISSUE_TO_GTEX.keys())}"
+            )
+        return gtex_name
+
+    # String input — validate against available tissues
+    available = get_available_gtex_tissues()
+    if tissue not in available:
+        raise ValueError(f"Unknown tissue '{tissue}'. Available: {available}")
+    return tissue
+
+
+def get_top_carcinogen_classes_for_tissue(tissue: TissueType | str) -> list[tuple[str, str]]:
+    """Return ranked carcinogen classes for a tissue using the source module logic."""
+    gtex_name = _resolve_gtex_tissue(tissue)
+    return list(_TISSUE_CARCINOGEN_CLASS_RANKINGS.get(gtex_name, []))
+
+
+def filter_graph_by_tissue(
+    graph_data: dict[str, Any],
+    tissue: TissueType | str,
+    threshold: float = 0.05,
+) -> dict[str, Any]:
+    """Filter a raw graph-data dictionary to the enzymes expressed in *tissue*.
+
+    This is a source-compatible JSON helper for users migrating from the
+    standalone ``03_tissue_views`` module. Enzymes below the threshold are
+    removed while non-enzyme nodes remain available for pathway context.
+    """
+    gtex_name = _resolve_gtex_tissue(tissue)
+    weights = get_tissue_weights(gtex_name)
+    filtered = copy.deepcopy(graph_data)
+
+    included_ids: set[str] = set()
+    excluded_ids: set[str] = set()
+    filtered_nodes: list[dict[str, Any]] = []
+
+    for node in filtered.get("nodes", []):
+        node_id = node.get("id") or node.get("gene") or ""
+        node_type = str(node.get("type", ""))
+        node_type_norm = node_type.lower()
+
+        if node_type_norm not in {"enzyme", "gene"}:
+            filtered_nodes.append(node)
+            if node_id:
+                included_ids.add(node_id)
+            continue
+
+        weight = weights.get(node_id)
+        if weight is None:
+            node["tissue_weight"] = 1.0
+            node["tissue_weight_source"] = "not_in_dataset"
+            filtered_nodes.append(node)
+            if node_id:
+                included_ids.add(node_id)
+            continue
+
+        if weight >= threshold:
+            node["tissue_weight"] = round(float(weight), 6)
+            node["tissue_weight_source"] = "gtex_v8_hpa"
+            filtered_nodes.append(node)
+            if node_id:
+                included_ids.add(node_id)
+        elif node_id:
+            excluded_ids.add(node_id)
+
+    filtered["nodes"] = filtered_nodes
+
+    filtered_edges: list[dict[str, Any]] = []
+    for edge in filtered.get("edges", []):
+        source = edge.get("source", "")
+        target = edge.get("target", "")
+        if source in included_ids and target in included_ids:
+            filtered_edges.append(edge)
+    filtered["edges"] = filtered_edges
+
+    filtered.setdefault("tissue_metadata", {})
+    filtered["tissue_metadata"].update(
+        {
+            "tissue": gtex_name,
+            "threshold": threshold,
+            "included_enzymes": sorted(node_id for node_id in included_ids if node_id in weights),
+            "excluded_enzymes": sorted(excluded_ids),
+            "data_source": "GTEx v8 via Human Protein Atlas (proteinatlas.org)",
+            "units": "nTPM weights normalized to tissue maximum",
+        }
+    )
+    return filtered
+
+
+def annotate_graph_with_tissue_weights(
+    graph: KnowledgeGraph | GraphEngine | dict[str, Any],
+) -> KnowledgeGraph:
+    """Attach GTEx ``tissue_weights`` annotations to enzyme and gene nodes.
+
+    The result is a package-native :class:`KnowledgeGraph` that exports cleanly
+    to the D3 reference map, so tissue-aware filters can operate on the bundled
+    graph-data.js asset.
+    """
+    if isinstance(graph, GraphEngine):
+        base_graph = graph.to_knowledge_graph()
+    elif isinstance(graph, KnowledgeGraph):
+        base_graph = graph
+    else:
+        base_graph = KnowledgeGraph(**graph)
+
+    tissue_names = get_available_tissues()
+    weights_by_tissue = {tissue_name: get_tissue_weights(tissue_name) for tissue_name in tissue_names}
+
+    enriched_nodes: list[Node] = []
+    for node in base_graph.nodes:
+        if node.type not in {NodeType.ENZYME, NodeType.GENE}:
+            enriched_nodes.append(node.model_copy(deep=True))
+            continue
+
+        tissue_weights: dict[str, float] = {}
+        for tissue_name, tissue_map in weights_by_tissue.items():
+            if node.id in tissue_map:
+                tissue_weights[tissue_name] = round(float(tissue_map[node.id]), 6)
+
+        if tissue_weights:
+            merged_weights = dict(node.tissue_weights or {})
+            merged_weights.update(tissue_weights)
+            enriched_nodes.append(node.model_copy(update={"tissue_weights": merged_weights}))
+        else:
+            enriched_nodes.append(node.model_copy(deep=True))
+
+    return KnowledgeGraph(
+        nodes=enriched_nodes,
+        edges=[edge.model_copy(deep=True) for edge in base_graph.edges],
+    )
+
+
 # Cancer site-specific metal associations
 CANCER_SITE_METAL_PROFILES: dict[CancerSite, dict[str, Any]] = {
     CancerSite.LUNG_ADENOCARCINOMA: {
@@ -300,6 +875,10 @@ class TissueMetabolismProfile:
 def get_tissue_expression_level(gene: str, tissue: TissueType) -> str:
     """Get expression level of a gene in a specific tissue.
 
+    Checks the qualitative TISSUE_EXPRESSION_PATTERNS first. For genes not
+    in that set, falls back to GTEx quantitative weights when the tissue has
+    GTEx data available.
+
     Args:
         gene: Gene symbol
         tissue: Tissue type
@@ -307,40 +886,80 @@ def get_tissue_expression_level(gene: str, tissue: TissueType) -> str:
     Returns:
         Expression level: "high", "medium", "low", or "unknown"
     """
-    if gene not in TISSUE_EXPRESSION_PATTERNS:
-        return "unknown"
+    if gene in TISSUE_EXPRESSION_PATTERNS:
+        pattern = TISSUE_EXPRESSION_PATTERNS[gene]
 
-    pattern = TISSUE_EXPRESSION_PATTERNS[gene]
+        if tissue in pattern.get("high", []):
+            return "high"
+        elif tissue in pattern.get("medium", []):
+            return "medium"
+        elif tissue in pattern.get("low", []):
+            return "low"
 
-    if tissue in pattern.get("high", []):
-        return "high"
-    elif tissue in pattern.get("medium", []):
-        return "medium"
-    elif tissue in pattern.get("low", []):
+        # Check if ubiquitous
+        if pattern.get("ubiquitous", False):
+            return "medium"  # Baseline expression
+
         return "low"
 
-    # Check if ubiquitous
-    if pattern.get("ubiquitous", False):
-        return "medium"  # Baseline expression
+    # Fallback to GTEx quantitative data
+    gtex_name = _TISSUE_TO_GTEX.get(tissue)
+    if gtex_name is not None:
+        try:
+            weights = get_tissue_weights(tissue)
+        except (FileNotFoundError, ValueError):
+            return "unknown"
+        w = weights.get(gene)
+        if w is not None:
+            if w >= 0.5:
+                return "high"
+            elif w >= 0.2:
+                return "medium"
+            elif w > 0:
+                return "low"
+            else:
+                return "low"
 
-    return "low"
+    return "unknown"
 
 
-def get_genes_by_tissue(tissue: TissueType, min_level: str = "medium") -> list[str]:
+def get_genes_by_tissue(
+    tissue: TissueType,
+    min_level: str = "medium",
+    *,
+    threshold: float | None = None,
+) -> list[str]:
     """Get genes expressed in a tissue above threshold.
+
+    When *threshold* is ``None`` (default) the function uses the qualitative
+    ``min_level`` filter against ``TISSUE_EXPRESSION_PATTERNS`` (plus GTEx
+    fallback). When *threshold* is a float (0-1), it switches to purely
+    quantitative GTEx weights for the 8 tissues that have data.
 
     Args:
         tissue: Target tissue
-        min_level: Minimum expression level ("high", "medium", or "low")
+        min_level: Minimum expression level ("high", "medium", or "low").
+            Ignored when *threshold* is set.
+        threshold: Optional GTEx weight threshold (0-1). When set, returns
+            genes whose GTEx weight >= this value.
 
     Returns:
-        List of gene symbols
+        Sorted list of gene symbols
     """
+    if threshold is not None:
+        # Quantitative GTEx mode
+        try:
+            weights = get_tissue_weights(tissue)
+        except (FileNotFoundError, ValueError):
+            return []
+        return sorted(g for g, w in weights.items() if w >= threshold)
+
+    # Qualitative mode (original behaviour)
     level_priority = {"high": 3, "medium": 2, "low": 1, "unknown": 0}
     min_priority = level_priority.get(min_level, 2)
 
     genes = []
-    for gene, pattern in TISSUE_EXPRESSION_PATTERNS.items():
+    for gene in TISSUE_EXPRESSION_PATTERNS:
         level = get_tissue_expression_level(gene, tissue)
         if level_priority.get(level, 0) >= min_priority:
             genes.append(gene)
@@ -637,9 +1256,21 @@ def calculate_tissue_metabolism_capacity(
     tissue_genes = get_genes_by_tissue(tissue, min_level="low")
     expr_weights = {"high": 1.0, "medium": 0.7, "low": 0.4, "unknown": 0.2}
 
+    # Try to load GTEx quantitative weights for more precise scoring
+    gtex_weights: dict[str, float] | None = None
+    if tissue in _TISSUE_TO_GTEX:
+        try:
+            gtex_weights = get_tissue_weights(tissue)
+        except (FileNotFoundError, ValueError):
+            pass
+
     for gene in tissue_genes:
-        level = get_tissue_expression_level(gene, tissue)
-        weight = expr_weights.get(level, 0.2)
+        # Prefer GTEx quantitative weight when available
+        if gtex_weights is not None and gene in gtex_weights:
+            weight = gtex_weights[gene]
+        else:
+            level = get_tissue_expression_level(gene, tissue)
+            weight = expr_weights.get(level, 0.2)
 
         node_data = engine.get_node(gene)
         if not node_data:
@@ -795,3 +1426,56 @@ def build_multi_tissue_pathway(
             f"({len(target_chain.adduct_edges)} adduct-forming pathways)"
         ),
     }
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m MetalloGraph.tissue_subgraphs",
+        description="GTEx-backed tissue filtering and reporting for MetalloGraph graphs.",
+    )
+    parser.add_argument("--tissue", help="GTEx tissue name used for JSON graph filtering.")
+    parser.add_argument("--threshold", type=float, default=0.05, help="Minimum tissue weight for enzyme inclusion.")
+    parser.add_argument("--input", help="Input graph JSON path for --tissue filtering.")
+    parser.add_argument("--output", help="Output path for tissue-filtered graph JSON.")
+    parser.add_argument("--report", help="Print the formatted tissue report for a GTEx tissue.")
+    parser.add_argument("--list-tissues", action="store_true", help="List available GTEx tissues.")
+    parser.add_argument("--weights-only", help="Print GTEx tissue weights as JSON for a GTEx tissue.")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Small CLI compatible with the original 03_tissue_views workflow."""
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+
+    if args.list_tissues:
+        print("\n".join(get_available_tissues()))
+        return 0
+
+    if args.weights_only:
+        print(json.dumps(get_tissue_weights(args.weights_only), indent=2, sort_keys=True))
+        return 0
+
+    if args.report:
+        print(generate_tissue_report(args.report, threshold=args.threshold))
+        return 0
+
+    if args.tissue:
+        if not args.input or not args.output:
+            parser.error("--tissue filtering requires both --input and --output.")
+
+        graph_data = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        filtered = filter_graph_by_tissue(graph_data, args.tissue, threshold=args.threshold)
+        Path(args.output).write_text(
+            json.dumps(filtered, indent=2),
+            encoding="utf-8",
+        )
+        print(f"Wrote tissue-filtered graph for {args.tissue} to {args.output}")
+        return 0
+
+    parser.print_help()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

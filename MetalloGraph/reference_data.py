@@ -45,6 +45,16 @@ NCBI_GENE_IDS: dict[str, str] = {
     "UGT2B7": "7364",
     "XPC": "7508",
     "XRCC1": "7515",
+    # Wave 2 class-specific genes
+    "ALDH2": "217",
+    "ADH1B": "125",
+    "ADH1C": "126",
+    "ADH5": "128",
+    "FANCD2": "2177",
+    "AHR": "196",
+    "ARNT": "405",
+    "AHRR": "57491",
+    "CCBL1": "883",
 }
 
 # ClinPGx (formerly PharmGKB) accession IDs — verified via PharmGKB API
@@ -86,6 +96,16 @@ CLINPGX_ACCESSIONS: dict[str, str] = {
     "UGT2B7": "PA361",
     "XPC": "PA37413",
     "XRCC1": "PA369",
+    # Wave 2 class-specific genes
+    "ALDH2": "PA443",
+    "ADH1B": "PA24495",
+    "ADH1C": "PA24496",
+    "ADH5": "PA24498",
+    "FANCD2": "PA28027",
+    "AHR": "PA61",
+    "ARNT": "PA24717",
+    "AHRR": "PA134872392",
+    "CCBL1": "PA26127",
 }
 
 DNA_REPAIR_CLASSES: dict[str, str] = {
@@ -94,6 +114,7 @@ DNA_REPAIR_CLASSES: dict[str, str] = {
     "XPC": "DNA Repair (NER)",
     "ERCC2": "DNA Repair (NER)",
     "MGMT": "DNA Repair (Direct Reversal)",
+    "FANCD2": "DNA Repair (FA)",
 }
 
 
@@ -560,6 +581,78 @@ TIER2_GENES: list[dict[str, Any]] = [
 ]
 
 
+# ── Wave 2: Carcinogen-Class-Specific Enzyme Panel ────────────────────────
+# Nine genes required by Wave 2 carcinogen classes (Aldehydes, Dioxins/AhR,
+# Dietary N-Nitroso, Chlorinated Solvents).
+
+WAVE2_GENES: list[dict[str, Any]] = [
+    _gene_entry(
+        "ALDH2",
+        phase="II",
+        role="Detoxification",
+        detail="Mitochondrial aldehyde dehydrogenase 2; primary acetaldehyde and formaldehyde clearance enzyme. rs671 (Glu504Lys, ALDH2*2) causes 6-19x acetaldehyde accumulation; affects ~540 million people globally (East Asian 25-35% allele frequency)",
+        tissue="liver, esophagus, stomach",
+    ),
+    _gene_entry(
+        "ADH1B",
+        phase="I",
+        role="Activation",
+        detail="Alcohol dehydrogenase 1B; oxidizes ethanol to acetaldehyde. rs1229984 (His47Arg, ADH1B*2) creates a fast-metabolizer allele (~40x higher Vmax); 70-80% allele frequency in East Asian populations",
+        tissue="liver, stomach",
+    ),
+    _gene_entry(
+        "ADH1C",
+        phase="I",
+        role="Activation",
+        detail="Alcohol dehydrogenase 1C (gamma subunit); contributes to ethanol oxidation. rs698 (Ile349Val) modulates catalytic rate",
+        tissue="liver, stomach",
+    ),
+    _gene_entry(
+        "ADH5",
+        phase="I",
+        role="Detoxification",
+        detail="Formaldehyde dehydrogenase (class III ADH); cytosolic formaldehyde clearance via S-hydroxymethylglutathione pathway. Dual ADH5+ALDH2 deficiency causes lethal formaldehyde accumulation and bone marrow failure",
+        tissue="liver, ubiquitous",
+    ),
+    _gene_entry(
+        "FANCD2",
+        phase=None,
+        role="Repair",
+        group="DNA Repair (FA)",
+        detail="Fanconi anemia complementation group D2; repairs acetaldehyde-induced DNA interstrand crosslinks (ICLs). Essential for hematopoietic stem cell protection from endogenous aldehydes",
+        tissue="bone marrow, ubiquitous",
+    ),
+    _gene_entry(
+        "AHR",
+        phase=None,
+        role="Transcription Factor",
+        detail="Aryl hydrocarbon receptor; ligand-activated transcription factor that induces CYP1A1/CYP1B1 upon binding TCDD or dioxin-like compounds. rs2066853 (Arg554Lys) modulates transcriptional activity",
+        tissue="liver, lung, skin, immune cells",
+    ),
+    _gene_entry(
+        "ARNT",
+        phase=None,
+        role="Transcription Factor",
+        detail="AhR nuclear translocator (HIF-1beta); obligate co-factor for AhR-mediated transcription. Forms AhR-ARNT heterodimer that binds XRE/DRE elements. rs2228099 (Ile471Val)",
+        tissue="ubiquitous",
+    ),
+    _gene_entry(
+        "AHRR",
+        phase=None,
+        role="Transcription Factor",
+        detail="AhR repressor; negative feedback regulator that competes with AhR for ARNT binding. cg05575921 CpG hypomethylation is a validated blood-based biomarker for tobacco/TCDD exposure",
+        tissue="ubiquitous",
+    ),
+    _gene_entry(
+        "CCBL1",
+        phase="II",
+        role="Bioactivation",
+        detail="Cysteine conjugate beta-lyase 1; renal proximal tubule enzyme that bioactivates DCVC to reactive DCVT thiol, causing DNA adducts and VHL tumor suppressor mutations. rs2293968, rs2280841, rs2259043, rs941960 tagging SNPs associated with elevated RCC risk",
+        tissue="kidney (proximal tubule)",
+    ),
+]
+
+
 # ── Activity Score Reference (per-allele values, CPIC-format) ────────────
 # Key = gene, value = list of {allele, value, phenotype, confidence}
 
@@ -654,6 +747,17 @@ ACTIVITY_SCORES: dict[str, list[dict[str, Any]]] = {
         {"allele": "Unmethylated promoter", "value": 1.0, "phenotype": "Normal O6-MeG repair", "confidence": "High"},
         {"allele": "Partially methylated", "value": 0.5, "phenotype": "Reduced expression", "confidence": "Moderate"},
         {"allele": "Hypermethylated", "value": 0.0, "phenotype": "Silenced (no repair)", "confidence": "High"},
+    ],
+    # Wave 2 class-specific activity scores
+    "ALDH2": [
+        {"allele": "*1/*1 (Glu504, reference)", "value": 1.0, "phenotype": "Normal Metabolizer", "confidence": "High"},
+        {"allele": "*1/*2 (Glu504Lys, rs671)", "value": 0.1, "phenotype": "Poor Metabolizer (6-19x AcH accumulation)", "confidence": "High"},
+        {"allele": "*2/*2 (Lys504Lys)", "value": 0.0, "phenotype": "Null (no measurable activity)", "confidence": "High"},
+    ],
+    "ADH1B": [
+        {"allele": "*1/*1 (Arg48, reference)", "value": 1.0, "phenotype": "Normal Metabolizer", "confidence": "High"},
+        {"allele": "*1/*2 (His48, rs1229984)", "value": 20.0, "phenotype": "Rapid Metabolizer (~40x Vmax heterozygote)", "confidence": "High"},
+        {"allele": "*2/*2 (His48His)", "value": 40.0, "phenotype": "Ultrarapid Metabolizer (~40x Vmax)", "confidence": "High"},
     ],
 }
 
@@ -863,6 +967,29 @@ ACTIVITY_SCORE_METADATA: dict[str, dict[str, object]] = {
             "Supports the reduced-expression and silencing interpretation of MGMT promoter methylation states.",
         ),
     ),
+    # Wave 2 class-specific activity score metadata
+    "ALDH2": _activity_score_meta(
+        "Guideline-backed pharmacogene",
+        "ALDH2*2 (rs671) is the most clinically significant variant; near-complete loss of enzymatic activity causes 6-19x acetaldehyde accumulation after ethanol ingestion.",
+        _ncbi_gene_ref("ALDH2"),
+        _clinpgx_ref("ALDH2"),
+        _pubmed_ref(
+            "PMC7941978",
+            "ALDH2 rs671 polymorphism and esophageal cancer risk: a meta-analysis.",
+            "Meta-analysis supporting ALDH2*2 as a major risk factor for esophageal squamous cell carcinoma in alcohol consumers.",
+        ),
+    ),
+    "ADH1B": _activity_score_meta(
+        "Research-use literature-derived",
+        "ADH1B*2 (rs1229984, His47Arg) encodes a ~40x faster enzyme; high prevalence in East Asian populations (70-80%).",
+        _ncbi_gene_ref("ADH1B"),
+        _clinpgx_ref("ADH1B"),
+        _pubmed_ref(
+            "PMC4122263",
+            "ADH1B Arg47His polymorphism and cancer risk.",
+            "Supports functional interpretation of ADH1B*2 rapid-metabolizer allele in ethanol-related cancer risk.",
+        ),
+    ),
 }
 
 
@@ -888,11 +1015,30 @@ def build_tier2_panel() -> KnowledgeGraph:
     return KnowledgeGraph(nodes=nodes, edges=[])
 
 
-def build_full_panel() -> KnowledgeGraph:
-    """Return a KnowledgeGraph with all Tier 1 + Tier 2 genes (36 total)."""
+def build_wave2_panel() -> KnowledgeGraph:
+    """Return a KnowledgeGraph containing all 9 Wave 2 class-specific genes as Enzyme nodes."""
+    nodes = [
+        Node(id=g["id"], label=g["label"], type=NodeType.ENZYME, tier=3, **{
+            k: v for k, v in g.items() if k not in ("id", "label")
+        })
+        for g in WAVE2_GENES
+    ]
+    return KnowledgeGraph(nodes=nodes, edges=[])
+
+
+def build_full_panel(*, include_wave2: bool = False) -> KnowledgeGraph:
+    """Return a KnowledgeGraph with all Tier 1 + Tier 2 genes (36 total).
+
+    Args:
+        include_wave2: If ``True``, also include the 9 Wave 2 class-specific
+            genes (tier 3). Defaults to ``False`` for backward compatibility.
+    """
     t1 = build_tier1_panel()
     t2 = build_tier2_panel()
-    return KnowledgeGraph(nodes=t1.nodes + t2.nodes, edges=[])
+    nodes = t1.nodes + t2.nodes
+    if include_wave2:
+        nodes = nodes + build_wave2_panel().nodes
+    return KnowledgeGraph(nodes=nodes, edges=[])
 
 
 def get_activity_scores(gene: str) -> list[dict[str, Any]] | None:

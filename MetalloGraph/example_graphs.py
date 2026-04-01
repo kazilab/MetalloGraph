@@ -1847,6 +1847,19 @@ def _merge_graphs(*graphs: KnowledgeGraph) -> KnowledgeGraph:
     )
 
 
+def _merge_optional_heavy_metal_reference(
+    graph: KnowledgeGraph,
+    *,
+    include_heavy_metals: bool,
+) -> KnowledgeGraph:
+    if not include_heavy_metals:
+        return graph
+
+    from .expanded_metals import load_heavy_metal_reference_graph
+
+    return _merge_graphs(graph, load_heavy_metal_reference_graph())
+
+
 def build_androgen_module_graph() -> KnowledgeGraph:
     """Return an optional androgen-metabolism module with receptor and variant context."""
     panel_lookup = {node.id: node for node in _annotated_panel_nodes()}
@@ -1889,21 +1902,35 @@ def build_androgen_module_engine(
 
 def build_full_legends_graph(
     *,
+    include_heavy_metals: bool = False,
     include_androgen_module: bool = False,
 ) -> KnowledgeGraph:
-    """Return a curated showcase graph aligned with the manuscript architecture."""
-    base_graph = _build_base_full_legends_graph()
-    if not include_androgen_module:
-        return base_graph
-    return _merge_graphs(base_graph, build_androgen_module_graph())
+    """Return a curated showcase graph aligned with the manuscript architecture.
+
+    By default this returns the manuscript-style 96-node / 102-edge showcase.
+    Set ``include_heavy_metals=True`` to upgrade the showcase with the bundled
+    module-01 heavy-metal reference layer (122 nodes / 144 edges).
+    """
+    graph = _build_base_full_legends_graph()
+    graph = _merge_optional_heavy_metal_reference(
+        graph,
+        include_heavy_metals=include_heavy_metals,
+    )
+    if include_androgen_module:
+        graph = _merge_graphs(graph, build_androgen_module_graph())
+    return graph
 
 
 def build_full_legends_architecture_summary(
     *,
+    include_heavy_metals: bool = False,
     include_androgen_module: bool = False,
 ) -> ArchitectureSummary:
     """Return a typed architecture summary derived from the seeded showcase graph."""
-    graph = build_full_legends_graph(include_androgen_module=include_androgen_module)
+    graph = build_full_legends_graph(
+        include_heavy_metals=include_heavy_metals,
+        include_androgen_module=include_androgen_module,
+    )
     enzyme_nodes = [node for node in graph.nodes if node.type == NodeType.ENZYME]
 
     node_type_counter = Counter(node.type.value for node in graph.nodes)
@@ -1940,12 +1967,16 @@ def build_full_legends_architecture_summary(
 def build_full_legends_engine(
     *,
     mode: GraphMode | str = GraphMode.EXPLORATORY,
+    include_heavy_metals: bool = False,
     include_androgen_module: bool = False,
 ) -> GraphEngine:
     """Load :func:`build_full_legends_graph` into a :class:`GraphEngine`."""
     engine = GraphEngine()
     engine.load(
-        build_full_legends_graph(include_androgen_module=include_androgen_module),
+        build_full_legends_graph(
+            include_heavy_metals=include_heavy_metals,
+            include_androgen_module=include_androgen_module,
+        ),
         mode=mode,
     )
     return engine
@@ -1955,19 +1986,24 @@ def write_full_legends_exports(
     output_dir: str | Path = "exports",
     *,
     visibility: GraphVisibility | str = GraphVisibility.ALL,
+    include_heavy_metals: bool = False,
     include_androgen_module: bool = False,
     bundle_dir: str | Path | None = None,
 ) -> dict[str, Path]:
     """Write HTML, JSON, Plotly, and bundled viewer artifacts."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    engine = build_full_legends_engine(include_androgen_module=include_androgen_module)
-
-    artifact_stem = (
-        "run_kg_full_legends_androgen"
-        if include_androgen_module
-        else "run_kg_full_legends"
+    engine = build_full_legends_engine(
+        include_heavy_metals=include_heavy_metals,
+        include_androgen_module=include_androgen_module,
     )
+
+    artifact_parts = ["run_kg_full_legends"]
+    if include_heavy_metals:
+        artifact_parts.append("heavy_metals")
+    if include_androgen_module:
+        artifact_parts.append("androgen")
+    artifact_stem = "_".join(artifact_parts)
 
     html_path = output_dir / f"{artifact_stem}.html"
     json_path = output_dir / f"{artifact_stem}.json"
@@ -1982,7 +2018,7 @@ def write_full_legends_exports(
         if bundle_dir is not None
         else (
             output_dir / f"{artifact_stem}.js"
-            if include_androgen_module
+            if include_heavy_metals or include_androgen_module
             else _DEFAULT_BUNDLE_PATH
         )
     )

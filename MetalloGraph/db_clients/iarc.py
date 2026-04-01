@@ -41,6 +41,13 @@ _IARC_CLASSIFICATIONS: dict[str, dict[str, str]] = {
     "Tobacco smoke": {"group": "Group 1", "cas": "", "category": "Mixture", "monograph": "Vol. 100E (2012)"},
     "Aristolochic acid": {"group": "Group 1", "cas": "313-67-7", "category": "Plant_Toxin", "monograph": "Vol. 100A (2012)"},
     "Asbestos": {"group": "Group 1", "cas": "", "category": "Mineral", "monograph": "Vol. 100C (2012)"},
+    "Acetaldehyde": {"group": "Group 1", "cas": "75-07-0", "category": "Aldehyde", "monograph": "Vol. 100E (2012)"},
+    "2,3,7,8-Tetrachlorodibenzo-para-dioxin": {"group": "Group 1", "cas": "1746-01-6", "category": "Dioxin", "monograph": "Vol. 100F (2012)"},
+    "TCDD": {"group": "Group 1", "cas": "1746-01-6", "category": "Dioxin", "monograph": "Vol. 100F (2012)"},
+    "PCB 126": {"group": "Group 1", "cas": "57465-28-8", "category": "PCB", "monograph": "Vol. 107 (2016)"},
+    "PCB_126": {"group": "Group 1", "cas": "57465-28-8", "category": "PCB", "monograph": "Vol. 107 (2016)"},
+    "Trichloroethylene": {"group": "Group 1", "cas": "79-01-6", "category": "Chlorinated_Solvent", "monograph": "Vol. 106 (2014)"},
+    "TCE": {"group": "Group 1", "cas": "79-01-6", "category": "Chlorinated_Solvent", "monograph": "Vol. 106 (2014)"},
     # Group 2A — Probably carcinogenic
     "Acrylamide": {"group": "Group 2A", "cas": "79-06-1", "category": "Alkylating", "monograph": "Vol. 60 (1994)"},
     "Benz[a]anthracene": {"group": "Group 2A", "cas": "56-55-3", "category": "PAH", "monograph": "Vol. 92 (2010)"},
@@ -50,6 +57,8 @@ _IARC_CLASSIFICATIONS: dict[str, dict[str, str]] = {
     "N-Nitrosodimethylamine": {"group": "Group 2A", "cas": "62-75-9", "category": "Nitrosamine", "monograph": "Vol. 17 (1978); Suppl. 7 (1987)"},
     "NDMA": {"group": "Group 2A", "cas": "62-75-9", "category": "Nitrosamine", "monograph": "Vol. 17 (1978); Suppl. 7 (1987)"},
     "Styrene": {"group": "Group 2A", "cas": "100-42-5", "category": "Solvent", "monograph": "Vol. 121 (2019)"},
+    "Tetrachloroethylene": {"group": "Group 2A", "cas": "127-18-4", "category": "Chlorinated_Solvent", "monograph": "Vol. 106 (2014)"},
+    "PCE": {"group": "Group 2A", "cas": "127-18-4", "category": "Chlorinated_Solvent", "monograph": "Vol. 106 (2014)"},
     # Group 2B — Possibly carcinogenic
     "Chrysene": {"group": "Group 2B", "cas": "218-01-9", "category": "PAH", "monograph": "Vol. 92 (2010)"},
     "Benzo[b]fluoranthene": {"group": "Group 2B", "cas": "205-99-2", "category": "PAH", "monograph": "Vol. 92 (2010)"},

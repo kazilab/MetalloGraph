@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import re
 from enum import Enum
-from typing import Optional
+from typing import Any, Optional
 
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -170,6 +170,8 @@ class Node(BaseModel):
     variant: Optional[str] = None
     phenotype: Optional[str] = None
     activity_score: Optional[float] = None
+    tissue_weights: Optional[dict[str, float]] = None
+    exposure_scenarios: Optional[dict[str, Any]] = None
     tier: Optional[int] = None
     origin: RecordOrigin = RecordOrigin.IMPORTED
     match_status: MatchStatus = MatchStatus.UNKNOWN
@@ -228,6 +230,7 @@ class Edge(BaseModel):
     evidence: Optional[str] = None
     pmid: Optional[str] = None
     tissue: Optional[str] = None
+    kinetics: Optional[dict[str, Any]] = None
     origin: RecordOrigin = RecordOrigin.IMPORTED
     match_status: MatchStatus = MatchStatus.UNKNOWN
     canonical_predicate: Optional[str] = None

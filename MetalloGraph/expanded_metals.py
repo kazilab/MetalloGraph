@@ -481,6 +481,34 @@ EXPANDED_METAL_EDGES: list[dict[str, Any]] = [
 # ── Functions ─────────────────────────────────────────────────────────────
 
 
+def _edge_identity(edge: Edge) -> tuple[str, str, str, str | None, str | None]:
+    return (
+        edge.source,
+        edge.target,
+        edge.type.value,
+        edge.custom_predicate,
+        edge.carcinogen,
+    )
+
+
+def _merge_knowledge_graphs(*graphs: KnowledgeGraph) -> KnowledgeGraph:
+    """Merge graphs without duplicating node ids or edge identities."""
+    node_by_id: dict[str, Node] = {}
+    for graph in graphs:
+        for node in graph.nodes:
+            node_by_id.setdefault(node.id, node)
+
+    edge_by_identity: dict[tuple[str, str, str, str | None, str | None], Edge] = {}
+    for graph in graphs:
+        for edge in graph.edges:
+            edge_by_identity.setdefault(_edge_identity(edge), edge)
+
+    return KnowledgeGraph(
+        nodes=list(node_by_id.values()),
+        edges=list(edge_by_identity.values()),
+    )
+
+
 def load_core_metallo_reference_graph() -> KnowledgeGraph:
     """Load the bundled D3 reference map (122 nodes, 144 edges).
 
@@ -492,6 +520,26 @@ def load_core_metallo_reference_graph() -> KnowledgeGraph:
 
     path = Path(__file__).resolve().parent / "map" / "graph-data.js"
     return parse_graph_data_js(path)
+
+
+def load_heavy_metal_reference_graph() -> KnowledgeGraph:
+    """Load the bundled module-01 heavy-metal reference graph.
+
+    This is the package-native equivalent of the old ``01_heavy_metals``
+    standalone JSON import. The returned graph already contains the five IARC
+    Group 1 heavy metals together with the canonical shared panel entities and
+    their integrated edges.
+    """
+    return load_core_metallo_reference_graph()
+
+
+def merge_heavy_metal_reference_into(graph: KnowledgeGraph) -> KnowledgeGraph:
+    """Merge the bundled module-01 heavy-metal reference graph into *graph*.
+
+    This mirrors the old ``add_heavy_metals.py`` merge workflow, but operates
+    directly on package-native ``KnowledgeGraph`` models.
+    """
+    return _merge_knowledge_graphs(graph, load_heavy_metal_reference_graph())
 
 
 def _expanded_metal_node_list() -> list[Node]:

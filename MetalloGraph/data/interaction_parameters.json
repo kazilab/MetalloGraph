@@ -1,0 +1,456 @@
+{
+  "_metadata": {
+    "description": "Multi-Carcinogen Interaction Parameters for ExposoGraph",
+    "version": "1.0.0",
+    "created": "2026-03-30",
+    "references": [
+      "PMC3933162 — CYP2E1 substrate inhibition pNP (Kss=260 uM)",
+      "PMC9412641 — Hepatocyte GSH levels 5-10 mM",
+      "ATSDR TOXICOLOGICAL PROFILE — CYP2E1 saturation at ~5 mg/kg NDMA",
+      "Haddad et al. Tox Sci 2001 — DBTEX benzene cancer risk in mixtures",
+      "PMC7856178 — Alcohol CYP2E1/CYP3A4 P450-P450 interactions"
+    ]
+  },
+
+  "competitive_inhibition": {
+    "_description": "Enzyme-mediated competitive inhibition between carcinogen substrates. Formula: v_A = Vmax_A * [A] / (Km_A * (1 + SUM([Bi]/Km_Bi for i != A)) + [A])",
+
+    "CYP2E1": {
+      "_description": "Most contended Phase I activation enzyme. Substrate inhibition >100 uM for pNP (Kss=260 uM). Ref: PMC3933162",
+      "substrates": {
+        "benzene": {
+          "Km_uM": 75,
+          "Vmax_relative": 1.0,
+          "relative_priority": 3,
+          "product": "benzene_oxide",
+          "product_carcinogenic": true,
+          "notes": "Km range 50-100 uM; activation to benzene oxide leads to downstream reactive metabolites"
+        },
+        "NDMA": {
+          "Km_uM": 15,
+          "Vmax_relative": 1.2,
+          "relative_priority": 1,
+          "product": "methyldiazonium",
+          "product_carcinogenic": true,
+          "notes": "Km range 7.5-22 uM; LOWEST Km so highest affinity — outcompetes other substrates at low concentration"
+        },
+        "ethanol": {
+          "Km_uM": 13000,
+          "Vmax_relative": 2.0,
+          "relative_priority": 5,
+          "product": "acetaldehyde",
+          "product_carcinogenic": true,
+          "notes": "Km ~13 mM; competitive inhibitor of NDMA metabolism at high (alcoholic) concentrations. Also substrate inhibition."
+        },
+        "vinyl_chloride": {
+          "Km_uM": 100,
+          "Vmax_relative": 0.8,
+          "relative_priority": 4,
+          "product": "chlorooxirane",
+          "product_carcinogenic": true,
+          "notes": "Km ~100 uM; activated to carcinogenic chloroethylene oxide"
+        },
+        "acetaminophen": {
+          "Km_uM": 1300,
+          "Vmax_relative": 0.5,
+          "relative_priority": 5,
+          "product": "NAPQI",
+          "product_carcinogenic": false,
+          "notes": "Km ~1.3 mM; forms toxic NAPQI — relevant for GSH depletion at toxic doses"
+        }
+      },
+      "inhibitors": {
+        "4_methylpyrazole": {
+          "Ki_uM": 2.0,
+          "type": "competitive",
+          "notes": "12-fold lower than NDMA Km; used clinically to block CYP2E1"
+        }
+      },
+      "substrate_inhibition": {
+        "pNP_Kss_uM": 260,
+        "onset_uM": 100,
+        "notes": "Substrate inhibition occurs above 100 uM for pNP probe substrate"
+      },
+      "induction": {
+        "chronic_ethanol": {"fold": 5.0, "range_min": 4.0, "range_max": 10.0, "mechanism": "Protein stabilization and transcriptional upregulation"},
+        "isoniazid": {"fold": 2.0, "range_min": 1.5, "range_max": 3.0, "mechanism": "Transcriptional"}
+      }
+    },
+
+    "CYP1A2": {
+      "_description": "Activated by AhR ligands (PAH, dioxins). Key for HCA and PAH activation. Ref: multiple",
+      "substrates": {
+        "PhIP": {
+          "Km_uM": 79,
+          "Vmax_relative": 1.0,
+          "relative_priority": 2,
+          "product": "N-OH-PhIP",
+          "product_carcinogenic": true,
+          "notes": "Km=79 uM, Vmax=90 nmol/min/nmol; N-hydroxylation is activation step for breast/colon carcinogenesis"
+        },
+        "IQ": {
+          "Km_uM": 12,
+          "Vmax_relative": 0.9,
+          "relative_priority": 1,
+          "product": "N-OH-IQ",
+          "product_carcinogenic": true,
+          "notes": "Imidazoquinoline from cooked meat; lower Km than PhIP"
+        },
+        "caffeine": {
+          "Km_uM": 82,
+          "Vmax_relative": 0.7,
+          "relative_priority": 3,
+          "product": "paraxanthine",
+          "product_carcinogenic": false,
+          "notes": "Km=0.082 mM; competitive with phenacetin, Ki=0.080 mM; used as CYP1A2 phenotyping probe"
+        },
+        "BaP": {
+          "Km_uM": 0.054,
+          "Vmax_relative": 0.3,
+          "relative_priority": 1,
+          "product": "BaP_7_8_diol_9_10_epoxide",
+          "product_carcinogenic": true,
+          "notes": "Ultra-high affinity; preferentially metabolized when BaP is present — but CYP1A1 is higher activity for BaP"
+        },
+        "NNK": {
+          "Km_uM": 20,
+          "Vmax_relative": 0.8,
+          "relative_priority": 2,
+          "product": "NNAL_and_methyl_diazonium",
+          "product_carcinogenic": true,
+          "notes": "Tobacco-specific nitrosamine; activated by CYP1A2 in liver"
+        }
+      },
+      "inhibitors": {
+        "alpha_naphthoflavone": {
+          "Ki_nM": 1.0,
+          "Ki_range_nM": [1, 50],
+          "type": "competitive",
+          "notes": "Potent competitive inhibitor; Ki = 1-50 nM"
+        }
+      },
+      "induction": {
+        "smoking_PAH": {"fold": 1.55, "range_min": 1.0, "range_max": 7.3, "mechanism": "AhR-mediated by PAH/dioxin content of smoke — NOT nicotine"},
+        "TCDD": {"fold": 10.0, "range_min": 5.0, "range_max": 30.0, "mechanism": "AhR/ARNT → XRE binding"}
+      }
+    },
+
+    "CYP1A1": {
+      "_description": "High-affinity PAH activator. Expressed in extrahepatic tissues, induced strongly by AhR ligands.",
+      "substrates": {
+        "BaP": {
+          "Km_uM": 0.054,
+          "Vmax_relative": 2.0,
+          "relative_priority": 1,
+          "product": "BPDE",
+          "product_carcinogenic": true,
+          "notes": "Highest affinity substrate; will outcompete PhIP at any physiological concentration"
+        },
+        "PhIP": {
+          "Km_uM": 5.1,
+          "Vmax_relative": 0.8,
+          "relative_priority": 2,
+          "product": "N-OH-PhIP",
+          "product_carcinogenic": true,
+          "notes": "Km 94x higher than BaP; significantly inhibited when BaP is present"
+        },
+        "chrysene": {
+          "Km_uM": 0.5,
+          "Vmax_relative": 1.5,
+          "relative_priority": 1,
+          "product": "chrysene_diol_epoxide",
+          "product_carcinogenic": true,
+          "notes": "PAH component of cigarette smoke"
+        },
+        "DMBA": {
+          "Km_uM": 0.3,
+          "Vmax_relative": 1.8,
+          "relative_priority": 1,
+          "product": "DMBA_3_4_diol_1_2_epoxide",
+          "product_carcinogenic": true,
+          "notes": "Experimental PAH carcinogen; very high affinity"
+        }
+      },
+      "induction": {
+        "smoking_PAH": {"fold": 3.0, "range_min": 2.0, "range_max": 10.0, "mechanism": "AhR-mediated"},
+        "TCDD": {"fold": 30.0, "range_min": 10.0, "range_max": 1600.0, "mechanism": "AhR/ARNT → XRE binding; up to 1400-fold in pituitary, 1600-fold in liver"}
+      }
+    },
+
+    "CYP3A4": {
+      "_description": "Most abundant hepatic P450; AFB1 and many drugs. Hill kinetics for AFB1.",
+      "substrates": {
+        "AFB1": {
+          "Km_uM": 49.6,
+          "Vmax_relative": 1.0,
+          "hill_coefficient": 2.0,
+          "relative_priority": 1,
+          "product": "AFB1_8_9_epoxide",
+          "product_carcinogenic": true,
+          "notes": "Hill kinetics (n~2); sigmoidal activation; Km=49.6 uM"
+        },
+        "sterigmatocystin": {
+          "Km_uM": 80,
+          "Vmax_relative": 0.6,
+          "relative_priority": 2,
+          "product": "sterigmatocystin_epoxide",
+          "product_carcinogenic": true,
+          "notes": "Mycotoxin related to AFB1; competitive with AFB1"
+        }
+      },
+      "induction": {
+        "rifampicin": {"fold": 8.0, "range_min": 4.0, "range_max": 12.0, "mechanism": "PXR-mediated"},
+        "St_Johns_wort": {"fold": 3.0, "range_min": 2.0, "range_max": 5.0, "mechanism": "PXR-mediated"},
+        "chronic_alcohol_indirect": {"fold": 0.8, "range_min": 0.5, "range_max": 1.0, "mechanism": "P450-P450 membrane interaction with induced CYP2E1 (PMC7856178); mild suppression"}
+      }
+    }
+  },
+
+  "gsh_depletion": {
+    "_description": "Glutathione pool dynamics under multi-carcinogen exposure. Ref: PMC9412641",
+    "baseline_gsh_mM": 7.5,
+    "baseline_gsh_range_mM": [5.0, 10.0],
+    "critical_threshold_fraction": 0.2,
+    "critical_threshold_mM": 1.5,
+    "synthesis_rate_umol_h_g": 40,
+    "half_life_h": 2.5,
+    "liver_volume_g": 1500,
+    "notes": "Below 20-30% normal GSH, Phase II conjugation capacity drops precipitously. Non-linear tipping point dynamics.",
+
+    "consumers": {
+      "PAH_GSTM1": {
+        "enzyme": "GSTM1",
+        "gsh_per_umol_substrate": 1.0,
+        "substrate_class": "PAH_diols_epoxides",
+        "notes": "BPDE + GSH → BPDE-GSH conjugate (1:1 stoichiometry). GSTM1-null individuals have no this pathway."
+      },
+      "chromium_VI": {
+        "enzyme": "non-enzymatic_and_GSTO",
+        "gsh_per_umol_substrate": 3.0,
+        "substrate_class": "hexavalent_chromium",
+        "notes": "3 GSH required per Cr(VI) reduced: Cr(VI) + 3GSH → Cr(III) + 3GSSG. Major GSH drain in welders/industrial exposure."
+      },
+      "arsenic_methylation": {
+        "enzyme": "GSTO1_GSTO2",
+        "gsh_per_umol_substrate": 1.0,
+        "substrate_class": "inorganic_arsenic",
+        "notes": "GSH-dependent methylation by GSTO1/GSTO2; each arsenic methylation consumes 1 GSH"
+      },
+      "BPDE_conjugation": {
+        "enzyme": "GSTP1_GSTM1",
+        "gsh_per_umol_substrate": 1.0,
+        "substrate_class": "BPDE",
+        "notes": "Direct BPDE conjugation with GSH — protective if GSH available"
+      },
+      "acrolein": {
+        "enzyme": "GSTA4_GSTP1",
+        "gsh_per_umol_substrate": 1.0,
+        "substrate_class": "alpha_beta_unsaturated_aldehydes",
+        "notes": "Major GSH consumer in cigarette smoke; acrolein is highly reactive with GSH"
+      },
+      "cadmium": {
+        "enzyme": "metallothionein_GSH",
+        "gsh_per_umol_substrate": 2.0,
+        "substrate_class": "heavy_metals",
+        "notes": "Cd binds GSH directly; ~2 GSH per Cd; also induces metallothionein as backup"
+      },
+      "ethanol_ROS": {
+        "enzyme": "GSH_peroxidase",
+        "gsh_per_umol_substrate": 0.5,
+        "substrate_class": "ROS_from_CYP2E1",
+        "notes": "CYP2E1-generated ROS (H2O2, OH•) consumes GSH via GPx; coefficient estimated per umol ethanol oxidized"
+      },
+      "acetaminophen_NAPQI": {
+        "enzyme": "GSTP1",
+        "gsh_per_umol_substrate": 1.0,
+        "substrate_class": "electrophilic_quinones",
+        "notes": "At toxic APAP doses, NAPQI depletes hepatic GSH leading to necrosis"
+      }
+    },
+
+    "regeneration": {
+      "GSSG_reductase_Km_uM": 65,
+      "synthesis_rate_limiter": "cysteine_availability",
+      "NAC_rescue": "N-acetylcysteine provides cysteine for GSH resynthesis",
+      "oxidative_stress_inhibition": "ROS inhibits GCL (glutamate-cysteine ligase) — creating positive feedback loop under combined exposure"
+    }
+  },
+
+  "enzyme_induction": {
+    "_description": "Fold-induction of CYP enzymes by lifestyle/environmental factors affecting baseline metabolic capacity",
+
+    "smoking": {
+      "_primary_mechanism": "PAH/dioxin content induces AhR → CYP1A1, CYP1A2, CYP1B1. NOT nicotine directly.",
+      "CYP1A2": {
+        "fold_induction": 1.55,
+        "range_min": 1.0,
+        "range_max": 7.3,
+        "mechanism": "AhR-mediated by PAH and dioxin-like compounds in tobacco smoke",
+        "tissue_specificity": "liver, intestine",
+        "notes": "Mean 1.55-fold; heavy smokers approach 7.3x. Substantially increases HCA and amine activation."
+      },
+      "CYP1A1": {
+        "fold_induction": 3.0,
+        "range_min": 2.0,
+        "range_max": 10.0,
+        "mechanism": "AhR-mediated",
+        "tissue_specificity": "lung, liver, extrahepatic",
+        "notes": "Amplifies PAH (BaP, chrysene) activation in lung tissue"
+      },
+      "CYP1B1": {
+        "fold_induction": 2.0,
+        "range_min": 1.5,
+        "range_max": 5.0,
+        "mechanism": "AhR-mediated",
+        "tissue_specificity": "breast, prostate, lung",
+        "notes": "Extrahepatic; important for estrogen 4-hydroxylation → catechol estrogens in breast tissue"
+      }
+    },
+
+    "chronic_alcohol": {
+      "_primary_mechanism": "Ethanol stabilizes CYP2E1 protein against proteolysis; also transcriptional at high doses",
+      "CYP2E1": {
+        "fold_induction": 5.0,
+        "range_min": 4.0,
+        "range_max": 10.0,
+        "mechanism": "Protein stabilization (primary) + transcriptional upregulation",
+        "tissue_specificity": "liver, kidney, brain",
+        "notes": "Chronic alcoholics show ~10-fold in monocytes. 1.5-fold mRNA at 6h with 50 mM acute ethanol. Creates positive feedback: more CYP2E1 → more ROS → oxidative damage → enhanced NDMA/benzene activation."
+      },
+      "CYP3A4": {
+        "fold_induction": 0.8,
+        "range_min": 0.5,
+        "range_max": 1.0,
+        "mechanism": "Indirect — P450-P450 interactions in ER membrane (PMC7856178)",
+        "tissue_specificity": "liver",
+        "notes": "Mild suppression of CYP3A4 by induced CYP2E1 competing for ER membrane resources"
+      }
+    },
+
+    "heavy_smoking_chronic_alcohol_combined": {
+      "_primary_mechanism": "Additive AhR + CYP2E1 induction; also combined GSH depletion",
+      "CYP1A2": {"fold_induction": 2.0, "range_min": 1.5, "range_max": 8.0, "mechanism": "AhR from smoke"},
+      "CYP2E1": {"fold_induction": 5.0, "range_min": 4.0, "range_max": 10.0, "mechanism": "Ethanol stabilization"},
+      "CYP1A1": {"fold_induction": 3.0, "range_min": 2.0, "range_max": 10.0, "mechanism": "AhR from smoke"}
+    },
+
+    "TCDD_dioxin": {
+      "_primary_mechanism": "Potent AhR agonist; highest fold-induction of any known inducer",
+      "CYP1A1": {
+        "fold_induction": 30.0,
+        "range_min": 10.0,
+        "range_max": 1600.0,
+        "mechanism": "AhR/ARNT heterodimer → XRE binding in CYP1A1 promoter",
+        "tissue_specificity": "liver (1600x), brain (110x), pituitary (1400x)",
+        "notes": "Tissue-specific dramatic variation; liver is primary concern for PAH activation"
+      },
+      "CYP1B1": {
+        "fold_induction": 8.0,
+        "range_min": 2.0,
+        "range_max": 50.0,
+        "mechanism": "AhR-mediated",
+        "tissue_specificity": "extrahepatic tissues"
+      },
+      "CYP1A2": {
+        "fold_induction": 10.0,
+        "range_min": 5.0,
+        "range_max": 30.0,
+        "mechanism": "AhR/ARNT"
+      }
+    },
+
+    "obesity_insulin_resistance": {
+      "CYP2E1": {
+        "fold_induction": 2.0,
+        "range_min": 1.5,
+        "range_max": 3.0,
+        "mechanism": "NAFLD-associated CYP2E1 upregulation via ketosis and free fatty acids",
+        "notes": "Relevant for non-drinkers with metabolic syndrome"
+      }
+    }
+  },
+
+  "genotype_modifiers": {
+    "_description": "Population genetics adjustments to enzyme activity. These multiply the baseline enzyme flux.",
+
+    "CYP1A2": {
+      "UM": {"activity_multiplier": 1.8, "frequency": 0.10, "alleles": "*1F/*1F or inducible phenotype"},
+      "NM": {"activity_multiplier": 1.0, "frequency": 0.55, "alleles": "*1A reference"},
+      "IM": {"activity_multiplier": 0.5, "frequency": 0.25, "alleles": "*1C, *1D"},
+      "PM": {"activity_multiplier": 0.1, "frequency": 0.05, "alleles": "rare null alleles"}
+    },
+    "CYP2E1": {
+      "NM": {"activity_multiplier": 1.0, "frequency": 0.80, "alleles": "*1A"},
+      "UM_c1c1": {"activity_multiplier": 1.4, "frequency": 0.12, "alleles": "*1C/*1C — higher inducibility"},
+      "IM": {"activity_multiplier": 0.7, "frequency": 0.08, "alleles": "reduced expression variants"}
+    },
+    "CYP3A4": {
+      "NM": {"activity_multiplier": 1.0, "frequency": 0.75},
+      "IM": {"activity_multiplier": 0.5, "frequency": 0.20, "alleles": "*22 loss-of-function"},
+      "UM": {"activity_multiplier": 1.5, "frequency": 0.05, "alleles": "CYP3A4*1G amplification"}
+    },
+    "GSTM1": {
+      "active": {"activity_multiplier": 1.0, "frequency": 0.50, "note": "GSTM1 present — PAH-GSH conjugation functional"},
+      "null": {"activity_multiplier": 0.0, "frequency": 0.50, "note": "GSTM1 deletion — NO GSH conjugation of PAH epoxides. Major cancer risk factor."}
+    },
+    "GSTT1": {
+      "active": {"activity_multiplier": 1.0, "frequency": 0.80},
+      "null": {"activity_multiplier": 0.0, "frequency": 0.20, "note": "GSTT1 deletion — impaired detox of small electrophiles including ethylene oxide"}
+    },
+    "GSTP1": {
+      "Ile105Ile": {"activity_multiplier": 1.0, "frequency": 0.45, "note": "High activity toward BPDE"},
+      "Ile105Val": {"activity_multiplier": 0.6, "frequency": 0.40, "note": "Moderate reduction"},
+      "Val105Val": {"activity_multiplier": 0.3, "frequency": 0.15, "note": "Significant activity reduction"}
+    },
+    "NQO1": {
+      "WT": {"activity_multiplier": 1.0, "frequency": 0.75, "note": "Detoxifies quinones"},
+      "heterozygous_609CT": {"activity_multiplier": 0.5, "frequency": 0.20},
+      "homozygous_609TT": {"activity_multiplier": 0.02, "frequency": 0.04, "note": "Near-null NQO1; benzene risk greatly increased"}
+    },
+    "NAT2": {
+      "rapid": {"activity_multiplier": 2.0, "frequency": 0.25, "note": "Fast N-acetyltransferase — HCA detox vs activation balance"},
+      "intermediate": {"activity_multiplier": 1.0, "frequency": 0.45},
+      "slow": {"activity_multiplier": 0.3, "frequency": 0.30, "note": "Slow N-acetyltransferase — reduced HCA detoxification in colon; increased bladder risk"}
+    }
+  },
+
+  "interaction_rules": {
+    "_description": "Higher-order interaction rules for combined exposures",
+
+    "synergy_threshold": 1.2,
+    "antagonism_threshold": 0.8,
+
+    "known_synergies": [
+      {
+        "name": "Alcohol + Smoking → Oral/Pharyngeal Cancer",
+        "mechanism": "Ethanol enhances mucosal permeability to PAH; CYP2E1 induction generates more acetaldehyde; AhR induction amplifies HCA activation",
+        "synergy_score": 3.5,
+        "reference": "IARC Monographs Group 1"
+      },
+      {
+        "name": "Alcohol + Hepatocellular Carcinoma (combined with AFB1)",
+        "mechanism": "Alcohol-induced liver disease creates permissive microenvironment; CYP3A4 modulation by CYP2E1 alters AFB1 activation ratio",
+        "synergy_score": 2.8
+      },
+      {
+        "name": "Benzene + Cr(VI) → Hematotoxicity amplification",
+        "mechanism": "Both deplete bone marrow GSH; Cr(VI) inhibits PARP; combined DNA damage exceeds repair capacity",
+        "synergy_score": 2.1
+      }
+    ],
+
+    "known_antagonisms": [
+      {
+        "name": "Ethanol competitive inhibition of benzene CYP2E1 activation",
+        "mechanism": "High ethanol competes with benzene for CYP2E1 active site. Benzene activation REDUCED by ~62% in DBTEX mixture (Haddad et al. Tox Sci 2001)",
+        "antagonism_score": 0.38,
+        "reference": "Haddad et al. Tox Sci 2001"
+      },
+      {
+        "name": "Caffeine + PhIP CYP1A2 competition",
+        "mechanism": "Caffeine acts as competitive inhibitor of PhIP N-hydroxylation (Ki~0.08 mM for caffeine vs phenacetin); may reduce HCA activation",
+        "antagonism_score": 0.70
+      }
+    ]
+  }
+}
