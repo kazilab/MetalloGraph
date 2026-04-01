@@ -405,43 +405,53 @@ context directly from the reference graph.
 
 ```text
 MetalloGraph/
-├── __init__.py
-├── app.py
-├── branding.py
-├── config.py
-├── engine.py
-├── exporter.py
-├── graph_analysis.py
-├── graph_filters.py
-├── grounding.py
-├── llm_backend.py
-├── llm_extractor.py
-├── models.py
-├── population_genomics.py
-├── tissue_subgraphs.py
-├── oxidative_stress.py
-├── expanded_metals.py
-├── tk_td_modeling.py
-├── cross_species.py
-├── figure_architecture.py
-├── pharmacogenomic_risk_figure.py
-├── exemplar_pathways_figure.py
-├── androgen_publication_figure.py
-├── reference_data.py
-├── storage.py
-├── viewer_dash.py
-├── db_clients/
-├── map/
-├── temp_kg/
-examples/
-├── bap_graph.json
-├── build_bap_graph.py
-├── mode_visibility_demo.py
-├── population_and_tissue_demo.py
-├── oxidative_stress_and_expanded_metals_demo.py
-docs/
-tests/
+├── pyproject.toml
+├── requirements.txt
+├── README.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── CODE_OF_CONDUCT.md
+├── MetalloGraph/
+│   ├── __init__.py
+│   ├── _version.py
+│   ├── branding.py
+│   ├── app.py
+│   ├── config.py
+│   ├── engine.py
+│   ├── exporter.py
+│   ├── example_graphs.py
+│   ├── unified_api.py
+│   ├── wave2_classes.py
+│   ├── flux_engine.py
+│   ├── exposure_engine.py
+│   ├── interaction_engine.py
+│   ├── tissue_subgraphs.py
+│   ├── expanded_metals.py
+│   ├── oxidative_stress.py
+│   ├── population_genomics.py
+│   ├── population_simulation/
+│   ├── db_clients/
+│   ├── data/
+│   ├── map/
+│   ├── reference_graphs/
+│   ├── temp_kg/
+│   └── ui_*.py
+├── docs/
+│   ├── conf.py
+│   ├── quickstart.rst
+│   ├── scientific-extensions.rst
+│   ├── changelog.md
+│   └── api/
+├── examples/
+│   ├── build_bap_graph.py
+│   ├── mode_visibility_demo.py
+│   ├── population_and_tissue_demo.py
+│   └── oxidative_stress_and_expanded_metals_demo.py
+└── tests/
 ```
+
+This is an overview, not an exhaustive file listing. Generated content such as
+`docs/_build/` is intentionally omitted.
 
 ## Documentation
 
