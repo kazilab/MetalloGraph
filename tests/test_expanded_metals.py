@@ -19,6 +19,8 @@ from MetalloGraph.expanded_metals import (
     get_metal_specific_nodes,
     get_metals_by_iarc_group,
     integrate_with_core_metals,
+    load_heavy_metal_reference_graph,
+    merge_heavy_metal_reference_into,
 )
 from MetalloGraph.models import KnowledgeGraph, Node, NodeType, Edge, EdgeType
 
@@ -175,6 +177,30 @@ class TestBuildExpandedMetalGraph:
         for edge in graph.edges:
             assert edge.source in node_ids, f"Edge source {edge.source} not in nodes"
             assert edge.target in node_ids, f"Edge target {edge.target} not in nodes"
+
+
+class TestHeavyMetalReferenceGraph:
+    def test_load_reference_graph_matches_module01_counts(self):
+        graph = load_heavy_metal_reference_graph()
+        node_ids = {node.id for node in graph.nodes}
+
+        assert len(graph.nodes) == 122
+        assert len(graph.edges) == 144
+        assert {"As", "Cd", "CrVI", "Ni", "Be", "AS3MT", "metal_carcinogenesis"} <= node_ids
+
+    def test_merge_reference_into_showcase_preserves_existing_nodes(self):
+        showcase = KnowledgeGraph(
+            nodes=[Node(id="DMBA", label="DMBA", type=NodeType.CARCINOGEN)],
+            edges=[],
+        )
+
+        combined = merge_heavy_metal_reference_into(showcase)
+        node_ids = {node.id for node in combined.nodes}
+
+        assert len(combined.nodes) == 122
+        assert len(combined.edges) == 144
+        assert "DMBA" in node_ids
+        assert {"As", "Cd", "CrVI", "Ni", "Be"} <= node_ids
 
 
 class TestGetMetalSpecificNodes:

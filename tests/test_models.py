@@ -61,6 +61,8 @@ class TestNode:
         assert node.group is None
         assert node.iarc is None
         assert node.activity_score is None
+        assert node.tissue_weights is None
+        assert node.exposure_scenarios is None
 
     def test_all_annotation_fields(self):
         node = Node(
@@ -76,11 +78,25 @@ class TestNode:
             variant="CYP1A1*2C",
             phenotype="increased activity",
             activity_score=1.5,
+            tissue_weights={"Liver": 0.12, "Lung": 1.0},
         )
         assert node.activity_score == 1.5
         assert node.variant == "CYP1A1*2C"
+        assert node.tissue_weights == {"Liver": 0.12, "Lung": 1.0}
         assert len(node.provenance) == 1
         assert node.provenance[0].pmid == "12345678"
+
+    def test_exposure_scenarios_supported(self):
+        node = Node(
+            id="BaP",
+            label="Benzo[a]pyrene",
+            type=NodeType.CARCINOGEN,
+            exposure_scenarios={
+                "smoker": {"label": "Smoker", "multiplier_vs_baseline": 3.0},
+            },
+        )
+        assert node.exposure_scenarios is not None
+        assert "smoker" in node.exposure_scenarios
 
     def test_provenance_backfills_legacy_summary_fields(self):
         node = Node(
@@ -187,6 +203,17 @@ class TestEdge:
         edge = Edge(source="A", target="B", type=EdgeType.PATHWAY)
         assert edge.carcinogen is None
         assert edge.tissue is None
+        assert edge.kinetics is None
+
+    def test_kinetics_supported(self):
+        edge = Edge(
+            source="CYP1A1",
+            target="BPDE",
+            type=EdgeType.ACTIVATES,
+            kinetics={"PAH": {"Km_uM": 1.0, "Vmax": 2.0}},
+        )
+        assert edge.kinetics is not None
+        assert edge.kinetics["PAH"]["Km_uM"] == 1.0
 
     def test_edge_legacy_fields_normalize_to_provenance(self):
         edge = Edge(
@@ -277,6 +304,7 @@ class TestKnowledgeGraph:
                     id="X",
                     label="X",
                     type=NodeType.PATHWAY,
+                    tissue_weights={"Liver": 1.0},
                     origin=RecordOrigin.SEEDED,
                     match_status=MatchStatus.CANONICAL,
                     canonical_namespace="kegg",
@@ -289,6 +317,7 @@ class TestKnowledgeGraph:
                     source="X",
                     target="X",
                     type=EdgeType.CUSTOM,
+                    kinetics={"PAH": {"Vmax": 1.0}},
                     origin=RecordOrigin.USER,
                     match_status=MatchStatus.CUSTOM,
                     custom_predicate="REFERENCES",
@@ -300,9 +329,11 @@ class TestKnowledgeGraph:
         assert restored.nodes[0].id == "X"
         assert restored.nodes[0].provenance[0].url == "https://example.org"
         assert restored.nodes[0].curation is not None
+        assert restored.nodes[0].tissue_weights == {"Liver": 1.0}
         assert restored.nodes[0].origin == RecordOrigin.SEEDED
         assert restored.nodes[0].match_status == MatchStatus.CANONICAL
         assert restored.edges[0].custom_predicate == "REFERENCES"
+        assert restored.edges[0].kinetics == {"PAH": {"Vmax": 1.0}}
         assert restored.edges[0].origin == RecordOrigin.USER
 
 

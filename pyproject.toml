@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "MetalloGraph"
-version = "0.0.1"
-description = "MetalloGraph — LLM-powered extraction and manual curation of heavy metal carcinogen metabolism knowledge graphs"
+dynamic = ["version"]
+description = "Heavy metal carcinogen knowledge graphs with bundled tissue, flux, exposure, interaction, and population-simulation modules"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -19,6 +19,9 @@ keywords = [
     "pharmacogenomics",
     "metabolism",
     "toxicology",
+    "tissue-specificity",
+    "exposure-modeling",
+    "population-simulation",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -36,6 +39,12 @@ dependencies = [
     "pyjson5>=2.0",
 ]
 
+[project.scripts]
+metallograph-flux = "MetalloGraph.flux_engine:main"
+metallograph-exposure = "MetalloGraph.exposure_engine:main"
+metallograph-interaction = "MetalloGraph.interaction_engine:main"
+metallograph-tissue-subgraphs = "MetalloGraph.tissue_subgraphs:main"
+
 [project.optional-dependencies]
 llm = [
     "openai>=1.60.0",
@@ -49,7 +58,8 @@ db = [
 streamlit = [
     "streamlit>=1.40.0",
     "streamlit-agraph>=0.0.45",
-    "MetalloGraph[llm]",
+    "openai>=1.60.0",
+    "plotly>=6.0",
 ]
 viewer = [
     "dash>=4.0",
@@ -72,7 +82,22 @@ docs = [
     "furo>=2024.8.6",
 ]
 all = [
-    "MetalloGraph[llm,ollama,db,streamlit,viewer,notebook,dev,docs]",
+    "openai>=1.60.0",
+    "requests>=2.31",
+    "streamlit>=1.40.0",
+    "streamlit-agraph>=0.0.45",
+    "plotly>=6.0",
+    "dash>=4.0",
+    "dash-cytoscape>=1.0",
+    "jupyter",
+    "matplotlib>=3.8",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+    "sphinx>=8.2.0",
+    "myst-parser>=4.0.0",
+    "furo>=2024.8.6",
 ]
 
 [project.urls]
@@ -82,6 +107,9 @@ Issues = "https://github.com/kazilab/MetalloGraph/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["MetalloGraph"]
+
+[tool.hatch.version]
+path = "MetalloGraph/_version.py"
 
 [tool.ruff]
 target-version = "py310"

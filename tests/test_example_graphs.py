@@ -218,6 +218,64 @@ def test_full_legends_graph_can_merge_optional_androgen_module():
     }
 
 
+def test_full_legends_graph_can_include_heavy_metals_reference():
+    kg = build_full_legends_graph(include_heavy_metals=True)
+    node_types = Counter(node.type.value for node in kg.nodes)
+    edge_types = Counter(edge.type.value for edge in kg.edges)
+    node_ids = {node.id for node in kg.nodes}
+
+    assert len(kg.nodes) == 122
+    assert len(kg.edges) == 144
+    assert node_types == {
+        "Carcinogen": 20,
+        "Enzyme": 44,
+        "Metabolite": 36,
+        "DNA_Adduct": 15,
+        "Pathway": 7,
+    }
+    assert edge_types == {
+        "ACTIVATES": 45,
+        "DETOXIFIES": 30,
+        "TRANSPORTS": 9,
+        "FORMS_ADDUCT": 18,
+        "REPAIRS": 17,
+        "PATHWAY": 25,
+    }
+    assert {"As", "Cd", "CrVI", "Ni", "Be", "AS3MT", "HLA_DPB1"} <= node_ids
+
+
+def test_full_legends_graph_can_include_heavy_metals_and_androgen_module():
+    kg = build_full_legends_graph(
+        include_heavy_metals=True,
+        include_androgen_module=True,
+    )
+    node_types = Counter(node.type.value for node in kg.nodes)
+    edge_types = Counter(edge.type.value for edge in kg.edges)
+
+    assert len(kg.nodes) == 133
+    assert len(kg.edges) == 177
+    assert node_types == {
+        "Carcinogen": 20,
+        "Enzyme": 44,
+        "Gene": 5,
+        "Metabolite": 36,
+        "DNA_Adduct": 17,
+        "Pathway": 8,
+        "Tissue": 3,
+    }
+    assert edge_types == {
+        "ACTIVATES": 47,
+        "CUSTOM": 7,
+        "DETOXIFIES": 31,
+        "TRANSPORTS": 9,
+        "FORMS_ADDUCT": 20,
+        "REPAIRS": 17,
+        "PATHWAY": 35,
+        "EXPRESSED_IN": 7,
+        "ENCODES": 4,
+    }
+
+
 def test_full_legends_architecture_summary_can_include_androgen_module():
     summary = build_full_legends_architecture_summary(include_androgen_module=True)
     enzyme_categories = {group.name: group.count for group in summary.enzyme_categories}
@@ -254,3 +312,22 @@ def test_full_legends_architecture_summary_can_include_androgen_module():
     }
     assert "AR proliferative transcriptional program" in summary.pathway_labels
     assert "CYP3A5" in summary.enzymes
+
+
+def test_full_legends_architecture_summary_can_include_heavy_metals():
+    summary = build_full_legends_architecture_summary(include_heavy_metals=True)
+
+    assert summary.node_count == 122
+    assert summary.edge_count == 144
+    assert summary.node_type_count == 5
+    assert summary.edge_type_count == 6
+    assert summary.node_type_counts == {
+        "Carcinogen": 20,
+        "Enzyme": 44,
+        "Metabolite": 36,
+        "DNA_Adduct": 15,
+        "Pathway": 7,
+    }
+    assert "Arsenic (inorganic)" in summary.carcinogens
+    assert "Beryllium" in summary.carcinogens
+    assert "AS3MT" in summary.enzymes

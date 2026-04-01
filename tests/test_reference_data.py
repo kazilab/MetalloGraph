@@ -5,6 +5,8 @@ from MetalloGraph.models import NodeType
 from MetalloGraph.reference_data import (
     ACTIVITY_SCORE_METADATA,
     ACTIVITY_SCORES,
+    NCBI_GENE_IDS,
+    WAVE2_GENES,
     CURATION_SOURCE_MANIFEST,
     REFERENCE_KEGG_PATHWAYS,
     TIER1_GENES,
@@ -12,6 +14,7 @@ from MetalloGraph.reference_data import (
     build_full_panel,
     build_tier1_panel,
     build_tier2_panel,
+    build_wave2_panel,
     get_activity_score_metadata,
     get_activity_score_references,
     get_activity_scores,
@@ -197,3 +200,68 @@ class TestNewEdgeTypes:
         from MetalloGraph.models import Edge, EdgeType
         edge = Edge(source="CYP1A1_gene", target="CYP1A1", type=EdgeType.ENCODES)
         assert edge.type == EdgeType.ENCODES
+
+
+class TestWave2Genes:
+    def test_wave2_gene_count(self):
+        assert len(WAVE2_GENES) == 9
+
+    def test_wave2_gene_ids(self):
+        ids = {g["id"] for g in WAVE2_GENES}
+        expected = {"ALDH2", "ADH1B", "ADH1C", "ADH5", "FANCD2", "AHR", "ARNT", "AHRR", "CCBL1"}
+        assert ids == expected
+
+    def test_wave2_ncbi_ids_present(self):
+        for gene in WAVE2_GENES:
+            assert gene["id"] in NCBI_GENE_IDS, f"{gene['id']} missing from NCBI_GENE_IDS"
+
+    def test_wave2_genes_have_required_fields(self):
+        for gene in WAVE2_GENES:
+            assert "id" in gene
+            assert "label" in gene
+            assert "detail" in gene
+            assert "role" in gene
+
+    def test_aldh2_activity_scores(self):
+        scores = get_activity_scores("ALDH2")
+        assert scores is not None
+        assert len(scores) == 3
+        alleles = {s["allele"] for s in scores}
+        assert any("*1/*1" in a for a in alleles)
+        assert any("*2/*2" in a for a in alleles)
+
+    def test_adh1b_activity_scores(self):
+        scores = get_activity_scores("ADH1B")
+        assert scores is not None
+        assert len(scores) == 3
+        # ADH1B*2 is a fast metabolizer (~40x)
+        fast_allele = [s for s in scores if s["value"] == 40.0]
+        assert len(fast_allele) == 1
+
+    def test_build_wave2_panel(self):
+        kg = build_wave2_panel()
+        assert len(kg.nodes) == 9
+        for node in kg.nodes:
+            assert node.type == NodeType.ENZYME
+            assert node.tier == 3
+
+    def test_build_full_panel_default_excludes_wave2(self):
+        kg = build_full_panel()
+        assert len(kg.nodes) == 36
+
+    def test_build_full_panel_with_wave2(self):
+        kg = build_full_panel(include_wave2=True)
+        assert len(kg.nodes) == 45  # 36 + 9
+        ids = {n.id for n in kg.nodes}
+        assert "ALDH2" in ids
+        assert "CYP1A1" in ids
+
+    def test_aldh2_activity_score_metadata(self):
+        meta = get_activity_score_metadata("ALDH2")
+        assert meta is not None
+        assert "evidence_basis" in meta
+
+    def test_adh1b_activity_score_metadata(self):
+        meta = get_activity_score_metadata("ADH1B")
+        assert meta is not None
+        assert "references" in meta
