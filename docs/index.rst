@@ -1,11 +1,11 @@
-MetalloGraph
-============
+|app_name|
+==========
 
-**MetalloGraph** is a Python toolkit for building, curating, and exporting
+**|app_name|** is a Python toolkit for building, curating, and exporting
 heavy metal carcinogen metabolism knowledge graphs using LLM-powered extraction,
 curated reference content, and manual entry.
 
-MetalloGraph maps the metabolism, DNA damage, and repair pathways of IARC
+|app_name| maps the metabolism, DNA damage, and repair pathways of IARC
 Group 1 heavy metal carcinogens — **Arsenic, Cadmium, Chromium(VI), Nickel,
 and Beryllium** — together with the pharmacogenomic variants that modulate
 individual susceptibility.
@@ -13,15 +13,21 @@ individual susceptibility.
 Part of the **CarcinoGenomic Platform** — a 5-layer computational pipeline
 for individualized carcinogen metabolism risk assessment from germline DNA.
 
-Version: **0.0.1**
-Developed by: **Data analysis team @ KaziLab**
-Contact: **metallograph@kazilab.se**
-Copyright: **KaziLab**
+Version: **|release|**
+Developed by: **|developed_by|**
+Contact: **|contact_email|**
+Copyright: **|copyright_holder|**
 
 The current release ships with a curated reference graph of **122 nodes**
 and **144 edges**, plus scientific extension modules for expanded metal
 coverage, oxidative stress biomarkers, population genomics, tissue-specific
 subgraphs, toxicokinetic/toxicodynamic modeling, and cross-species scaling.
+
+Most users only need one of three entry paths:
+
+- Start with :doc:`quickstart` if you want to install the package, launch the UI, or run the bundled examples.
+- Start with :doc:`scientific-extensions` if you want the quantitative risk stack, tissue views, or population simulation.
+- Start with the API pages if you are integrating MetalloGraph into an application or notebook.
 
 MetalloGraph separates two control layers:
 
@@ -75,9 +81,15 @@ MetalloGraph separates two control layers:
    api/exemplar_pathways_figure
    api/pharmacogenomic_risk_figure
    api/population_genomics
+   api/population_simulation
+   api/unified_api
    api/tissue_subgraphs
    api/oxidative_stress
    api/expanded_metals
+   api/wave2_classes
+   api/flux_engine
+   api/exposure_engine
+   api/interaction_engine
    api/tk_td_modeling
    api/cross_species
    api/reference_data

@@ -22,6 +22,16 @@ Optional dependency groups:
 - ``docs`` — Sphinx, MyST, and Furo for documentation builds
 - ``all`` — everything above
 
+Choose a Starting Point
+-----------------------
+
+Use the shortest path that matches your task:
+
+- Browse the bundled reference graph: jump to `Loading Bundled Heavy-Metal Reference Graphs`_
+- Launch the interactive app: jump to `Streamlit App`_
+- Run the quantitative risk modules: jump to :doc:`scientific-extensions`
+- Build the docs locally: jump to `Documentation Build`_
+
 Bundled Examples
 ----------------
 
@@ -187,6 +197,29 @@ Loading Reference Gene Panels
    for ref in refs or []:
        print(f"  {ref['source_db']}: {ref.get('pmid') or ref.get('record_id')}")
 
+Loading Bundled Heavy-Metal Reference Graphs
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. code-block:: python
+
+   from MetalloGraph import (
+       build_full_legends_graph,
+       load_heavy_metal_reference_graph,
+       merge_heavy_metal_reference_into,
+   )
+
+   # 96-node manuscript showcase
+   showcase = build_full_legends_graph()
+
+   # 122-node showcase including the bundled module-01 heavy-metal layer
+   showcase_with_metals = build_full_legends_graph(include_heavy_metals=True)
+
+   # Direct access to the bundled heavy-metal reference graph
+   heavy_metal_reference = load_heavy_metal_reference_graph()
+
+   # Merge heavy metals into an arbitrary graph
+   combined = merge_heavy_metal_reference_into(showcase)
+
 Exporting
 ^^^^^^^^^
 
@@ -239,6 +272,18 @@ Exporting
        visibility=GraphVisibility.ALL,
    )
 
+If you want the D3 viewer bundle to expose GTEx-aware tissue controls, annotate
+the graph before exporting:
+
+.. code-block:: python
+
+   from MetalloGraph import GraphEngine, annotate_graph_with_tissue_weights
+
+   tissue_ready = annotate_graph_with_tissue_weights(engine)
+   tissue_engine = GraphEngine()
+   tissue_engine.load(tissue_ready)
+   to_graph_data_js(tissue_engine, "exports/graph-data.js")
+
    # Plain JSON
    to_json(
        engine,
@@ -260,7 +305,7 @@ MetalloGraph also ships with domain-specific modules beyond the core graph
 engine:
 
 - ``MetalloGraph.population_genomics`` for allele frequencies and population risk profiles
-- ``MetalloGraph.tissue_subgraphs`` for tissue-aware extraction and capacity scoring
+- ``MetalloGraph.tissue_subgraphs`` for tissue-aware extraction, GTEx reports, and tissue-filtered D3 exports
 - ``MetalloGraph.oxidative_stress`` for ROS pathways and biomarker risk summaries
 - ``MetalloGraph.expanded_metals`` for lead, mercury, cobalt, and antimony profiles
 - ``MetalloGraph.tk_td_modeling`` for simplified exposure and response modeling
@@ -296,5 +341,5 @@ Documentation Build
 
 .. code-block:: bash
 
-   pip install -r docs/requirements.txt
+   pip install -e ".[docs]"
    sphinx-build -b html docs docs/_build/html

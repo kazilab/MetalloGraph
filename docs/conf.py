@@ -7,7 +7,14 @@ import sys
 # Add project root so autodoc can find the package
 sys.path.insert(0, os.path.abspath(".."))
 
-from MetalloGraph import APP_NAME, COPYRIGHT_HOLDER, DEVELOPED_BY, __version__
+from MetalloGraph import (
+    APP_NAME,
+    APP_TAGLINE,
+    CONTACT_EMAIL,
+    COPYRIGHT_HOLDER,
+    DEVELOPED_BY,
+    __version__,
+)
 
 # -- Project information -----------------------------------------------------
 project = APP_NAME
@@ -46,7 +53,7 @@ autodoc_typehints = "description"
 
 # napoleon (Google-style docstrings)
 napoleon_google_docstring = True
-napoleon_numpy_docstring = False
+napoleon_numpy_docstring = True
 
 # intersphinx
 intersphinx_mapping = {
@@ -60,3 +67,11 @@ myst_enable_extensions = [
     "colon_fence",
     "deflist",
 ]
+
+rst_epilog = f"""
+.. |app_name| replace:: {APP_NAME}
+.. |app_tagline| replace:: {APP_TAGLINE}
+.. |contact_email| replace:: {CONTACT_EMAIL}
+.. |developed_by| replace:: {DEVELOPED_BY}
+.. |copyright_holder| replace:: {COPYRIGHT_HOLDER}
+"""

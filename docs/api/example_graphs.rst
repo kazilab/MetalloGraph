@@ -1,7 +1,10 @@
 ``MetalloGraph.example_graphs``
 ===============================
 
-Curated showcase builders and manuscript-aligned architecture summaries.
+Curated showcase builders and manuscript-aligned architecture summaries. The
+default full-legends builder returns the 96-node manuscript showcase; pass
+``include_heavy_metals=True`` to upgrade it with the bundled module-01
+heavy-metal reference layer.
 
 Data Structures
 ---------------
